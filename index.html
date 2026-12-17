@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>UNO EXTREME: JOKER PROTOCOL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +53,7 @@
     padding: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: var(--bg-void);
     color: var(--text-main);
@@ -66,6 +67,7 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     z-index: 0;
     pointer-events: none;
   }
@@ -166,11 +168,15 @@
     z-index: 10;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     display: grid;
     grid-template-rows: 56px 1fr 206px;
     gap: 8px;
     padding: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
     will-change: transform;
+    overflow: hidden;
   }
 
   /* 1. TOP COMMAND HEADER BAR */
@@ -1105,7 +1111,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 500;
+    z-index: 700;
     background: rgba(10, 13, 18, 0.84);
     display: none;
     align-items: center;
@@ -1120,8 +1126,9 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    max-height: 90vh;
+    max-height: calc(100dvh - 32px);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .modal-title {
     font-family: var(--font-pixel);
@@ -1139,8 +1146,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 20px;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: max(16px, env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background: rgba(12, 15, 20, 0.65);
   }
   .title-card-box {
@@ -1251,20 +1262,25 @@
    MOBILE & TABLET RESPONSIVE OPTIMIZATIONS
    ============================================================================ */
 @media (max-width: 960px) {
-  body {
-    overflow-x: hidden;
-    overflow-y: auto;
-    height: auto;
-    min-height: 100dvh;
+  html, body {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100dvh !important;
     touch-action: manipulation;
   }
   #workstation {
     height: auto !important;
-    min-height: 100dvh;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
     grid-template-rows: auto auto auto !important;
     padding: 6px !important;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;
     gap: 6px !important;
   }
+  #main-workstation, #arena-grid { min-height: auto !important; }
   #command-header {
     flex-wrap: wrap !important;
     gap: 6px !important;
@@ -1334,15 +1350,17 @@
 }
 /* MOBILE LANDSCAPE FIT (average phone CSS viewport: ~800x360 to 932x430) */
 @media (max-height: 540px) and (orientation: landscape) {
-  body, #workstation {
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    overflow: hidden !important;
-  }
+  html, body { overflow-y: auto !important; height: auto !important; min-height: 100dvh !important; }
   #workstation {
+    height: auto !important;
+    min-height: 100dvh !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
     padding: 4px !important;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
     gap: 4px !important;
-    grid-template-rows: auto 1fr auto !important;
+    grid-template-rows: auto auto auto !important;
   }
   #command-header {
     padding: 4px 8px !important;
@@ -1361,6 +1379,28 @@
   }
   #player-hand-fan {
     padding: 4px 8px !important;
+  }
+  #player-hand-fan .uno-card {
+    width: 34px !important;
+    height: 50px !important;
+  }
+  #command-header {
+    flex-wrap: nowrap !important;
+  }
+  #command-header .hdr-left, #command-header .hdr-center, #command-header .hdr-right {
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+  }
+  #command-header .hdr-center {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+  }
+  #arena-grid, .arena-grid, #workstation > main {
+    gap: 4px !important;
+  }
+  #arena-grid > *, .arena-grid > * {
+    padding: 4px !important;
   }
   .tac-btn {
     padding: 4px 8px !important;
@@ -1397,6 +1437,45 @@ body.online-mode #middle-arena,
 body.pass-mode #middle-arena { grid-template-columns: 1fr; }
 body.online-mode #hdr-money,
 body.pass-mode #hdr-money { display: none; }
+
+/* ROAST JOKER SPEECH BUBBLE */
+#roast-bubble {
+  position: fixed;
+  left: 18px;
+  bottom: 152px;
+  z-index: 680;
+  max-width: 310px;
+  padding: 10px 12px 11px;
+  background: #171d26;
+  border: 2px solid var(--amber);
+  border-radius: 10px 10px 10px 2px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.04);
+  color: var(--text-main);
+  font-size: 15px;
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  pointer-events: none;
+}
+#roast-bubble.show { opacity: 1; transform: translateY(0); }
+#roast-bubble .roast-speaker {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: var(--amber);
+  margin-bottom: 5px;
+}
+#roast-bubble .roast-line { word-wrap: break-word; }
+@media (max-width: 960px) {
+  #roast-bubble {
+    left: 10px;
+    right: 10px;
+    bottom: 138px;
+    max-width: none;
+    font-size: 14px;
+  }
+}
 </style>
 <script src="./peerjs.min.js"></script>
 <script>
@@ -1407,6 +1486,7 @@ body.pass-mode #hdr-money { display: none; }
 </script>
 </head>
 <body>
+<div id="roast-bubble" aria-live="polite"></div>
 <div id="landscape-lock">
   <div style="font-size:36px;">📱↻</div>
   <div style="font-size:16px; font-weight:800; color:var(--amber); letter-spacing:2px;">PUTAR KE LANDSCAPE</div>
@@ -1429,7 +1509,7 @@ body.pass-mode #hdr-money { display: none; }
   <div class="title-card-box" style="position:relative; padding:24px 32px; border:1px solid rgba(217,155,56,0.4); border-radius:10px; background:rgba(14,17,22,0.96); box-shadow:0 14px 40px rgba(0,0,0,0.7);">
     <div class="title-main">UNO EXTREME</div>
     <div class="title-sub" style="letter-spacing:6px;">JOKER PROTOCOL</div>
-    <div style="margin-top: 12px; font-size: 14px; color: var(--text-dim); max-width: 460px; line-height:1.5;">
+    <div id="menu-subtitle" style="margin-top: 12px; font-size: 14px; color: var(--text-dim); max-width: 460px; line-height:1.5;">
       Main UNO santai lawan bot, 2 pemain di satu perangkat, atau 1v1 online sama teman lewat browser. Habiskan kartu duluan untuk menang!
     </div>
   </div>
@@ -1458,6 +1538,9 @@ body.pass-mode #hdr-money { display: none; }
     <button class="tac-btn btn-amber" id="btn-start-run" style="font-size:12px; padding:13px 24px;">MULAI MAIN</button>
     <button class="tac-btn btn-cobalt" id="btn-open-online" style="font-size:12px; padding:13px 20px;">ONLINE MABAR (1v1)</button>
     <button class="tac-btn btn-slate" id="btn-open-rules" style="font-size:11px; padding:13px 18px;">CARA MAIN</button>
+  </div>
+  <div style="margin-top:4px;">
+    <button class="tac-btn btn-slate" id="btn-menu-lang" style="font-size:9px; padding:8px 12px;">LANGUAGE: ID / EN</button>
   </div>
 </div>
 
@@ -1700,7 +1783,7 @@ body.pass-mode #hdr-money { display: none; }
   <div class="chassis-panel modal-panel">
     <div class="modal-title" id="info-title">TACTICAL INTEL</div>
     <div id="info-content" style="display:flex; flex-direction:column; gap:10px; font-size:18px;"></div>
-    <button class="tac-btn btn-slate" id="btn-close-info">CLOSE</button>
+    <button class="tac-btn btn-slate" id="btn-close-info" style="position:sticky; bottom:0; z-index:2; box-shadow:0 -6px 12px rgba(0,0,0,0.5);">CLOSE</button>
   </div>
 </div>
 
@@ -1723,15 +1806,15 @@ body.pass-mode #hdr-money { display: none; }
 <div class="modal-backdrop" id="modal-online-lobby">
   <div class="modal-box" style="max-width:480px;">
     <div class="modal-header">
-      <div class="modal-title" style="color:#7ab8f5;">ONLINE MABAR (1V1 P2P)</div>
-      <div class="modal-sub">Host buat room lalu bagikan kodenya ke teman, atau masukkan kode room untuk gabung. Langsung jalan di GitHub Pages (HTTPS), tanpa server sendiri.</div>
+      <div class="modal-title" id="online-title" style="color:#7ab8f5;">ONLINE MABAR (1v1)</div>
+      <div class="modal-sub" id="online-subtitle">Host buat room lalu bagikan kodenya ke teman, atau masukkan kode room untuk gabung. Langsung jalan di GitHub Pages (HTTPS), tanpa server sendiri.</div>
     </div>
     <div style="display:flex; flex-direction:column; gap:14px; margin-top:10px;">
       <div style="padding:12px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.25);">
-        <div style="font-size:11px; font-weight:700; color:var(--amber); margin-bottom:8px;">OPSI 1: HOST (PLAYER 1)</div>
+        <div id="online-host-option" style="font-size:11px; font-weight:700; color:var(--amber); margin-bottom:8px;">OPSI 1: HOST (PLAYER 1)</div>
         <button class="tac-btn btn-amber" id="btn-p2p-create" style="width:100%; padding:10px;">CREATE ROOM</button>
         <div id="p2p-host-panel" style="display:none; margin-top:10px; text-align:center;">
-          <div style="font-size:10px; color:var(--text-dim);">KODE ROOM ANDA:</div>
+          <div id="room-code-label" style="font-size:10px; color:var(--text-dim);">KODE ROOM ANDA:</div>
           <div style="display:flex; gap:8px; justify-content:center; align-items:center; margin-top:6px;">
             <span id="p2p-room-code" style="font-family:monospace; font-size:20px; font-weight:900; letter-spacing:2px; color:#fff; background:rgba(255,255,255,0.08); padding:6px 14px; border-radius:4px; border:1px solid var(--amber);">UNO-0000</span>
             <button class="tac-btn btn-slate" id="btn-p2p-copy" style="padding:8px 12px; font-size:10px;">COPY</button>
@@ -1741,7 +1824,7 @@ body.pass-mode #hdr-money { display: none; }
       </div>
 
       <div style="padding:12px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.25);">
-        <div style="font-size:11px; font-weight:700; color:#7ab8f5; margin-bottom:8px;">OPSI 2: JOIN (PLAYER 2)</div>
+        <div id="online-join-option" style="font-size:11px; font-weight:700; color:#7ab8f5; margin-bottom:8px;">OPSI 2: JOIN (PLAYER 2)</div>
         <div style="display:flex; gap:8px;">
           <input type="text" id="p2p-join-input" placeholder="Masukkan kode (misal: UNO-4821)" style="flex:1; padding:9px 12px; background:#0d1117; border:1px solid var(--border); color:#fff; border-radius:4px; font-family:monospace; text-transform:uppercase; font-size:12px;">
           <button class="tac-btn btn-cobalt" id="btn-p2p-join" style="padding:9px 16px;">JOIN ROOM</button>
@@ -1758,7 +1841,7 @@ body.pass-mode #hdr-money { display: none; }
 <div class="modal-backdrop" id="modal-passplay">
   <div class="chassis-panel modal-panel" style="max-width:420px; text-align:center;">
     <div class="modal-title" style="color:var(--amber);" id="pp-title">PLAYER 2 TURN</div>
-    <div style="font-size:19px; color:var(--text-dim);">Pass the device so hands stay hidden.</div>
+    <div id="pp-body" style="font-size:19px; color:var(--text-dim);">Pass the device so hands stay hidden.</div>
     <button class="tac-btn btn-sage" id="btn-pp-ready" style="font-size:11px; padding:12px 20px;">REVEAL MY HAND</button>
   </div>
 </div>
@@ -1766,10 +1849,10 @@ body.pass-mode #hdr-money { display: none; }
 <!-- MODAL: SETTINGS -->
 <div class="modal-backdrop" id="modal-settings">
   <div class="chassis-panel modal-panel" style="max-width:420px;">
-    <div class="modal-title">SYSTEM SETTINGS</div>
+    <div class="modal-title" id="settings-title">SYSTEM SETTINGS</div>
     <div style="display:flex; flex-direction:column; gap:12px;">
       <div style="padding:10px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.22);">
-        <div style="font-size:10px; letter-spacing:1.5px; color:var(--text-dim); font-weight:700; margin-bottom:8px;">TAMPILAN &amp; AUDIO</div>
+        <div id="lbl-display-audio" style="font-size:10px; letter-spacing:1.5px; color:var(--text-dim); font-weight:700; margin-bottom:8px;">TAMPILAN &amp; AUDIO</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button class="tac-btn btn-cobalt" id="set-crt">CRT SCANLINES: OFF</button>
           <button class="tac-btn btn-slate" id="set-shake">SCREEN SHAKE: OFF</button>
@@ -1778,8 +1861,12 @@ body.pass-mode #hdr-money { display: none; }
           <button class="tac-btn btn-cobalt" id="set-fullscreen" style="grid-column: span 2;">FULLSCREEN: OFF</button>
         </div>
       </div>
+      <div style="padding:10px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.22);">
+        <div id="lbl-lang" style="font-size:10px; letter-spacing:1.5px; color:var(--text-dim); font-weight:700; margin-bottom:8px;">BAHASA / LANGUAGE</div>
+        <button class="tac-btn btn-amber" id="set-lang" style="width:100%;">LANGUAGE: INDONESIA</button>
+      </div>
       <div style="padding:10px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.22); display:flex; flex-direction:column; gap:8px;">
-        <div style="font-size:10px; letter-spacing:1.5px; color:var(--text-dim); font-weight:700;">ATURAN &amp; SESI</div>
+        <div id="lbl-rules-session" style="font-size:10px; letter-spacing:1.5px; color:var(--text-dim); font-weight:700;">ATURAN &amp; SESI</div>
         <button class="tac-btn btn-violet" id="set-stack">STACK +2/+4 HOUSE RULE: ON</button>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button class="tac-btn btn-coral" id="set-restart">ABORT &amp; NEW RUN</button>
@@ -2284,6 +2371,227 @@ class PixelRenderer {
    ============================================================================ */
 const COLORS = ['RED', 'BLUE', 'GREEN', 'YELLOW'];
 
+const I18N = {
+  id: {
+    menuSubtitle: 'Main UNO santai lawan bot, 2 pemain di satu perangkat, atau 1v1 online sama teman lewat browser. Habiskan kartu duluan untuk menang!',
+    start: 'MULAI MAIN', online: 'ONLINE MABAR (1v1)', howTo: 'CARA MAIN',
+    modeExtremeDesc: 'Angka 1-9, Discard All (buang semua sewarna), Hit 2, Wild Hit 4, Wild All Hit, dan Launcher Extreme (keluar 0-5 kartu acak).',
+    modeClassicDesc: 'Aturan resmi UNO: 108 kartu (0-9, Skip, Reverse, +2, Wild, Wild +4), kartu awal spesial, challenge Wild +4, Draw-to-Play, dan UNO callout.',
+    tableBots: 'MEJA: 3 PEMAIN (BOT)', tablePass: 'MEJA: PASS & PLAY (2P)', stackOn: 'STACK +2/+4 (HOUSE RULE): ON', stackOff: 'STACK +2/+4 (HOUSE RULE): OFF',
+    settingsTitle: 'PENGATURAN SISTEM', displayAudio: 'TAMPILAN & AUDIO', rulesSession: 'ATURAN & SESI', langLabel: 'BAHASA / LANGUAGE',
+    crtOn: 'CRT SCANLINES: ON', crtOff: 'CRT SCANLINES: OFF', shakeOn: 'SCREEN SHAKE: ON', shakeOff: 'SCREEN SHAKE: OFF',
+    audioOn: 'WEB AUDIO SFX: ON', audioOff: 'WEB AUDIO SFX: OFF', speed: 'KECEPATAN ANIMASI', fullscreenOn: 'FULLSCREEN: ON', fullscreenOff: 'FULLSCREEN: OFF',
+    backMenu: 'KEMBALI KE MENU UTAMA', reset: 'BATAL & RUN BARU', resume: 'KEMBALI KE MEJA', close: 'TUTUP',
+    round: 'RONDE', yourTurn: 'GILIRANMU', oppTurn: 'GILIRAN LAWAN',
+    play: 'MAIN', draw: 'AMBIL', launcher: 'TEMBAK LAUNCHER', uno: 'UNO!', passTurn: 'LEWAT', keepPass: 'SIMPAN & LEWAT', playDrawn: 'MAINKAN KARTU AMBILAN',
+    colorPick: 'PILIH WARNA', yourHand: 'KARTU KAMU', selectCard: 'PILIH KARTU YANG COCOK', noMatch: 'TIDAK ADA KARTU COCOK - AMBIL / LAUNCHER',
+    deck: 'DECK', discard: 'BUANGAN', rulesTitle: 'CARA MAIN (ATURAN UNO)', infoDeck: 'INFO DECK & ATURAN',
+    langBtn: 'LANGUAGE: INDONESIA', langMenu: 'LANGUAGE: ID / EN',
+    passPlayTitle: 'PASS & PLAY', ready: 'SIAP - LIHAT KARTU SAYA',
+    onlineTitle: 'ONLINE MABAR (1v1)', onlineSubtitle: 'Host buat room lalu bagikan kodenya ke teman, atau masukkan kode room untuk gabung. Langsung jalan di GitHub Pages (HTTPS), tanpa server sendiri.', onlineHostOption: 'OPSI 1: HOST (PLAYER 1)', onlineJoinOption: 'OPSI 2: JOIN (PLAYER 2)', roomCodeLabel: 'KODE ROOM ANDA:', joinPlaceholder: 'Masukkan kode (misal: UNO-4821)', waitingGuest: 'Menunggu Player 2 bergabung...', createRoom: 'BUAT ROOM', joinRoom: 'GABUNG ROOM', copyCode: 'SALIN', p2pClose: 'BATAL / KEMBALI', p2pStart: 'MULAI (HOST)',
+    winZero: 'MENANG: 0 KARTU', score: 'SKOR: {score}', cardsLeft: 'SISA {n} KARTU', winRuleTitle: 'Cara menang:', winRule: 'habiskan semua kartu di tanganmu duluan!', win: 'MENANG! 🎉', lose: 'KALAH 😢', onlineEnd: 'Online 1v1 — kamu {role}', passEnd: 'Pass & Play — {name} menang', roundEnd: 'Ronde {round} • Skor: {score}', newRun: 'MAIN LAGI', rematch: 'REMATCH', requestRematch: 'MINTA REMATCH', endMenu: 'MENU UTAMA', hostRole: 'Host (P1)', guestRole: 'Tamu (P2)', finishReasonYou: 'Kamu menghabiskan semua kartu duluan. Menang! 🎉', finishReasonOther: '{name} menghabiskan kartunya duluan.', finishReasonPP: '{name} menghabiskan semua kartu duluan dan menang! 🎉', finishReasonBot: '{name} menghabiskan kartunya duluan. Coba lagi!', challengeTitle: 'WILD +4 DIMAINKAN!', challengeDesc: 'Lawan main Wild +4! Challenge kalau kamu yakin dia masih punya kartu warna sebelumnya. Kalau salah, kamu kena +6.', challengeDescDynamic: '{name} main Wild +4! Challenge kalau kamu yakin dia masih punya kartu warna {color} sebelumnya. Kalau challenge gagal, kamu kena +6.', challenge: 'CHALLENGE (TUDUH BLUFF)', accept4: 'TERIMA +4'
+  },
+  en: {
+    menuSubtitle: 'Play casual UNO against bots, 2 players on one device, or online 1v1 with a friend in your browser. Empty your hand first to win!',
+    start: 'START GAME', online: 'ONLINE 1v1', howTo: 'HOW TO PLAY',
+    modeExtremeDesc: 'Numbers 1-9, Discard All (discard every same-color card), Hit 2, Wild Hit 4, Wild All Hit, and Extreme Launcher (shoots 0-5 random cards).',
+    modeClassicDesc: 'Official UNO rules: 108 cards (0-9, Skip, Reverse, +2, Wild, Wild +4), special opening card, Wild +4 challenge, Draw-to-Play, and UNO callout.',
+    tableBots: 'TABLE: 3 PLAYERS (BOTS)', tablePass: 'TABLE: PASS & PLAY (2P)', stackOn: 'STACK +2/+4 (HOUSE RULE): ON', stackOff: 'STACK +2/+4 (HOUSE RULE): OFF',
+    settingsTitle: 'SYSTEM SETTINGS', displayAudio: 'DISPLAY & AUDIO', rulesSession: 'RULES & SESSION', langLabel: 'LANGUAGE',
+    crtOn: 'CRT SCANLINES: ON', crtOff: 'CRT SCANLINES: OFF', shakeOn: 'SCREEN SHAKE: ON', shakeOff: 'SCREEN SHAKE: OFF',
+    audioOn: 'WEB AUDIO SFX: ON', audioOff: 'WEB AUDIO SFX: OFF', speed: 'ANIMATION SPEED', fullscreenOn: 'FULLSCREEN: ON', fullscreenOff: 'FULLSCREEN: OFF',
+    backMenu: 'BACK TO MAIN MENU', reset: 'ABORT & NEW RUN', resume: 'RETURN TO TABLE', close: 'CLOSE',
+    round: 'ROUND', yourTurn: 'YOUR TURN', oppTurn: 'OPPONENT TURN',
+    play: 'PLAY', draw: 'DRAW', launcher: 'FIRE LAUNCHER', uno: 'UNO!', passTurn: 'PASS', keepPass: 'KEEP & PASS', playDrawn: 'PLAY DRAWN CARD',
+    colorPick: 'PICK A COLOR', yourHand: 'YOUR HAND', selectCard: 'SELECT A MATCHING CARD', noMatch: 'NO MATCH - DRAW / LAUNCHER',
+    deck: 'DECK', discard: 'DISCARD', rulesTitle: 'HOW TO PLAY (UNO RULES)', infoDeck: 'DECK & RULES INFO',
+    langBtn: 'LANGUAGE: ENGLISH', langMenu: 'LANGUAGE: ID / EN',
+    passPlayTitle: 'PASS & PLAY', ready: 'READY - SHOW MY CARDS',
+    onlineTitle: 'ONLINE 1v1', onlineSubtitle: 'Create a room and share the code with a friend, or enter a room code to join. Runs directly on GitHub Pages (HTTPS), no server needed.', onlineHostOption: 'OPTION 1: HOST (PLAYER 1)', onlineJoinOption: 'OPTION 2: JOIN (PLAYER 2)', roomCodeLabel: 'YOUR ROOM CODE:', joinPlaceholder: 'Enter code (e.g. UNO-4821)', waitingGuest: 'Waiting for Player 2 to join...', createRoom: 'CREATE ROOM', joinRoom: 'JOIN ROOM', copyCode: 'COPY', p2pClose: 'CANCEL / BACK', p2pStart: 'START (HOST)',
+    winZero: 'WIN: 0 CARDS', score: 'SCORE: {score}', cardsLeft: '{n} CARDS LEFT', winRuleTitle: 'How to win:', winRule: 'empty your hand first!', win: 'YOU WIN! 🎉', lose: 'YOU LOSE 😢', onlineEnd: 'Online 1v1 — you are {role}', passEnd: 'Pass & Play — {name} wins', roundEnd: 'Round {round} • Score: {score}', newRun: 'PLAY AGAIN', rematch: 'REMATCH', requestRematch: 'REQUEST REMATCH', endMenu: 'MAIN MENU', hostRole: 'Host (P1)', guestRole: 'Guest (P2)', finishReasonYou: 'You emptied your hand first. You win! 🎉', finishReasonOther: '{name} emptied their hand first.', finishReasonPP: '{name} emptied their hand first and wins! 🎉', finishReasonBot: '{name} emptied their hand first. Try again!', challengeTitle: 'WILD +4 PLAYED!', challengeDesc: 'Opponent played Wild +4! Challenge if you think they still have a card of the previous color. If you are wrong, you draw 6.', challengeDescDynamic: '{name} played Wild +4! Challenge if you think they still have a {color} card. If the challenge fails, you draw 6.', challenge: 'CHALLENGE (CALL BLUFF)', accept4: 'ACCEPT +4'
+  }
+};
+
+const ROAST_LINES = {
+  id: {
+    invalidCard: [
+      'meja {color}, lu main {card}. ya ga bisa lah',
+      'lu buta warna ya',
+      'kartu itu ga nyambung',
+      'ya ga bisa, jangan dipaksa',
+      'wkwk salah',
+      'warna apa itu? ga nyambung',
+      'astaga. kartu itu ga cocok',
+      'lah kok iso',
+      'ga bisa. jangan maksa',
+      'kartu itu ga punya masa depan di meja ini'
+    ],
+    noCard: [
+      'pilih dulu lah',
+      'mana kartunya',
+      'gua bukan dukun',
+      'klik kartunya dulu ngab',
+      'lu mau main apa? angin?',
+      'pilih kartu dulu, gua bukan pembaca pikiran',
+      'yaudah gua tebak ya, yang paling kiri? bukan? ya salah'
+    ],
+    forgotUno: [
+      'wkwk +2',
+      'lupa UNO? yaudah ambil 2',
+      'tinggal satu malah diem',
+      'tombolnya gede banget itu loh',
+      'auto +2, makasih ya',
+      'UNO aja lupa, gimana mau menang',
+      'serius lupa? padahal tombolnya gede banget',
+      'kamu tuh ya, udah deket menang malah lupa ngomong',
+      'yaudah ambil 2, anggap tips buat pelupa'
+    ],
+    bluffCaught: [
+      'ketangkep. kartu {color} masih ada kan',
+      'bluff lu payah',
+      'ngaku aja, gua liat kok',
+      'udah, ambil 4',
+      'berani banget padahal ketauan',
+      'ketauan dah. kartu {color} masih ada di tangan lu kan',
+      'wkwk ketangkep. ngaku aja',
+      'udah bilang jangan sotoy',
+      'bluff lu jelek banget, bahkan gua aja bisa liat',
+      'jadi lu punya kartu {color} tapi tetep main +4. berani banget, bodoh iya',
+      'ambil 4 sana, biar kapok'
+    ],
+    drawWithPlayable: [
+      'lah, padahal bisa dimain',
+      'lu ngumpulin kartu?',
+      'ada kartu bagus malah ngambil',
+      'yasudah kalau hobi ngambil',
+      'draw terus, niatnya ngumpulin kartu kah',
+      'lah, lu punya kartu yang bisa dimain tapi malah ngambil',
+      'ada kartu bagus di tangan, lu pilih ngemis ke deck',
+      'lu ngambil apaan, itu mah udah bisa dimain',
+      'kartu cocok di tangan, tapi milih ngambil. niatnya ngumpulin kartu kah',
+      'yaudah kalau suka ngumpulin kartu, ya ngumpulin aja'
+    ],
+    keepPlayable: [
+      'barusan ngambil malah disimpen',
+      'takutan menang ya',
+      'lu kolektor kartu?',
+      'yaudah, pass terus sampe kalah',
+      'barusan ngambil, bisa dimain, malah disimpen',
+      'kenapa ga dimain? takut menang?',
+      'ada kartu bisa dimain tapi dipass. ya udah sih',
+      'pass mulu, nanti kalah jangan nangis'
+    ],
+    challengeWrong: [
+      'wkwk +6',
+      'tuduh dulu, bukti kagak',
+      'makasih ya udah percaya',
+      'yaudah sekarang tanggung jawab',
+      'tuduhan tanpa bukti, kena +6. belajar lagi',
+      'wkwk +6. makasih ya udah percaya sama gua',
+      'udah dibilang jangan challenge, ga percaya',
+      'ini kenapa suka banget nuduh',
+      'gua jujur, lu malah nuduh. sekarang tanggung jawab'
+    ],
+    callback: [
+      'lupa UNO lagi. tadi juga',
+      'udah berapa kali sih',
+      'lu konsisten ya, kagum gua',
+      'lu ini sengaja ya',
+      'lah, lupa lagi. lu ini udah sepuh atau gimana',
+      'udah ketiga kali, gua capek ngeliatnya',
+      'lu konsisten banget ya salahnya, kagum gua'
+    ]
+  },
+  en: {
+    invalidCard: [
+      'table is {color}, you played {card}. yeah no',
+      'are you colorblind',
+      'that card does not connect',
+      'yeah you cannot, stop forcing it',
+      'wkwk wrong',
+      'what color is that? nah',
+      'bro. that card does not match',
+      'lol no',
+      'that card has no future on this table'
+    ],
+    noCard: [
+      'pick one first',
+      'where is the card',
+      'i am not a mind reader',
+      'click the card first bro',
+      'what are you playing? air?',
+      'pick a card first, i cannot read minds',
+      'fine i will guess, leftmost? no? wrong then'
+    ],
+    forgotUno: [
+      'wkwk +2',
+      'forgot UNO? take 2',
+      'one card left and you went quiet',
+      'the button is huge btw',
+      'auto +2, thanks',
+      'forgot UNO, how are you gonna win',
+      'seriously? the button is right there',
+      'you were so close and forgot to speak',
+      'take 2, tip for the forgetful'
+    ],
+    bluffCaught: [
+      'caught. you still had {color} huh',
+      'your bluff sucks',
+      'just admit it, i saw it',
+      'take 4',
+      'bold of you to bluff while obvious',
+      'caught. you still had {color} in hand huh',
+      'wkwk caught. own up',
+      'told you not to improvise',
+      'your bluff is so bad even i saw it',
+      'you had {color} and still played +4. bold, and dumb',
+      'take 4, maybe you will learn'
+    ],
+    drawWithPlayable: [
+      'you had a playable card and drew?',
+      'collecting cards?',
+      'good card in hand and you drew',
+      'fine, keep hoarding',
+      'drawing again, collecting cards huh',
+      'you literally had a match',
+      'you chose to beg the deck',
+      'you drew what? you could already play',
+      'you draw when you can play? why',
+      'fine, hoard your cards'
+    ],
+    keepPlayable: [
+      'drew it and kept it',
+      'scared to win huh',
+      'you a card collector?',
+      'fine, pass till you lose',
+      'just drew it, could play it, kept it',
+      'why not play it? scared of winning?',
+      'playable card and you passed. okay then',
+      'keep passing, do not cry when you lose'
+    ],
+    challengeWrong: [
+      'wkwk +6',
+      'accuse first, proof later',
+      'thanks for trusting me',
+      'now take responsibility',
+      'accusation without proof, +6. go study',
+      'wkwk +6. thanks for believing in me',
+      'told you not to challenge',
+      'why do you love accusing people',
+      'i was honest, you accused me. now deal with it'
+    ],
+    callback: [
+      'forgot UNO again. you did it earlier too',
+      'how many times now',
+      'you are consistent, i am impressed',
+      'you doing this on purpose?',
+      'forgot again. you okay old man?',
+      'third time, i am tired of watching',
+      'consistently wrong, honestly impressive'
+    ]
+  }
+};
+
 const JOKER_CATALOG = [
   { id: 'blueprint', name: 'Blueprint', cost: 8, rarity: 'Rare', c1: '#4a7fb5', c2: '#8462a8', desc: 'Copies ability of the Joker directly below it.' },
   { id: 'jammer', name: 'Launcher Jammer', cost: 6, rarity: 'Uncommon', c1: '#d99b38', c2: '#4f9674', desc: '50% chance Launcher jams on 0 or blocks +2/+4 draw penalties.' },
@@ -2302,7 +2610,8 @@ const JOKER_CATALOG = [
   { id: 'crimson_tax', name: 'Crimson Tax', cost: 5, rarity: 'Common', c1: '#cf5656', c2: '#4a7fb5', desc: 'Even numbers 0, 2, 4, 6, 8 each grant +10 Mult.' },
   { id: 'wildfire', name: 'Wildfire', cost: 7, rarity: 'Uncommon', c1: '#d99b38', c2: '#8462a8', desc: 'Wild cards grant +80 Chips and +16 Mult.' },
   { id: 'last_stand', name: 'Last Stand', cost: 6, rarity: 'Uncommon', c1: '#cf5656', c2: '#efe9dc', desc: 'Calling UNO grants +100 Chips and x2 Mult on that play.' },
-  { id: 'tactician', name: 'Tactician', cost: 6, rarity: 'Uncommon', c1: '#4f9674', c2: '#4a7fb5', desc: 'Earn +$4 bonus every time you win a round.' }
+  { id: 'tactician', name: 'Tactician', cost: 6, rarity: 'Uncommon', c1: '#4f9674', c2: '#4a7fb5', desc: 'Earn +$4 bonus every time you win a round.' },
+  { id: 'roaster', name: 'Roast Joker', cost: 4, rarity: 'Common', c1: '#d99b38', c2: '#cf5656', desc: 'Roasts your questionable moves in Gen Z slang. Cosmetic only.' }
 ];
 
 const MOD_CATALOG = [
@@ -2329,6 +2638,8 @@ class GameEngine {
     this.speedMult = 1;
     this.crtEnabled = false;
     this.shakeEnabled = false;
+    try { this.lang = localStorage.getItem('uno_lang') || 'id'; } catch (e) { this.lang = 'id'; }
+    if (!I18N[this.lang]) this.lang = 'id';
 
     this.roundNum = 1;
     this.money = 4;
@@ -2346,6 +2657,7 @@ class GameEngine {
     this.roundScore = 0;
     this.jamsCount = 0;
     this.guaranteedJam = false;
+    this.roastState = { lastAt: 0, counts: {}, recent: [] };
 
     this.reserveDeck = [];
     this.discardPile = [];
@@ -2372,6 +2684,21 @@ class GameEngine {
   beginRemote() { this.remoteDepth = (this.remoteDepth || 0) + 1; }
   endRemote() { this.remoteDepth = Math.max(0, (this.remoteDepth || 0) - 1); }
   get remoteActing() { return (this.remoteDepth || 0) > 0; }
+
+  t(key, vars) {
+    const d = I18N[this.lang] || I18N.id;
+    let out = (d && d[key]) || (I18N.id && I18N.id[key]) || key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) out = String(out).split('{' + k + '}').join(String(v));
+    }
+    return out;
+  }
+
+  setLang(lang) {
+    this.lang = I18N[lang] ? lang : 'id';
+    try { localStorage.setItem('uno_lang', this.lang); } catch (e) {}
+    if (typeof ui !== 'undefined' && ui && ui.applyLanguage) ui.applyLanguage();
+  }
 
   get playerHand() {
     if (this.isOnline) {
@@ -2476,7 +2803,7 @@ class GameEngine {
         const top = this.discardPile.pop();
         this.reserveDeck = this.shuffle(this.discardPile);
         this.discardPile = [top];
-        ui.setStatus('Reserve empty. Reshuffled discard pile into Launcher.');
+        ui.setStatus('Deck habis. Tumpukan buangan diacak ulang jadi deck.');
       }
     }
     return this.reserveDeck.pop();
@@ -2487,10 +2814,15 @@ class GameEngine {
     this.roundNum = 1;
     this.money = 4;
     this.jokers = [];
+    if (!this.isOnline && this.tableMode === 'BOTS_3') {
+      const starterRoast = JOKER_CATALOG.find(j => j.id === 'roaster');
+      if (starterRoast) this.jokers.push({ ...starterRoast });
+    }
     this.mods = [];
     this.rerollCost = 5;
     this.jamsCount = 0;
     this.guaranteedJam = false;
+    this.roastState = { lastAt: 0, counts: {}, recent: [] };
     this.winnerSeat = null;
     this.endReason = '';
     this.deployStage();
@@ -2696,6 +3028,61 @@ class GameEngine {
     return this.getEffectiveJokers().filter(j => j.id === id).length;
   }
 
+  canRoast() {
+    return !this.isOnline && this.tableMode === 'BOTS_3' && this.hasJoker('roaster');
+  }
+
+  cardRoastLabel(card) {
+    if (!card) return this.lang === 'en' ? 'that card' : 'kartu itu';
+    if (card.color === 'WILD') {
+      if (card.type === 'WILD_DRAW_4') return 'Wild +4';
+      if (card.type === 'WILD_HIT_4') return 'Wild Hit 4';
+      if (card.type === 'WILD_ALL_HIT') return 'Wild All Hit';
+      return 'Wild';
+    }
+    const colorMap = this.lang === 'en'
+      ? { RED: 'RED', BLUE: 'BLUE', GREEN: 'GREEN', YELLOW: 'YELLOW' }
+      : { RED: 'merah', BLUE: 'biru', GREEN: 'hijau', YELLOW: 'kuning' };
+    const colorTxt = colorMap[card.color] || card.color;
+    if (card.type === 'NUMBER') return `${colorTxt} ${card.value}`;
+    const typeMap = { SKIP: 'skip', REVERSE: 'reverse', DRAW_2: '+2', HIT_2: 'hit 2', DISCARD_ALL: 'discard all' };
+    return `${colorTxt} ${typeMap[card.type] || card.type}`;
+  }
+
+  fillRoast(tpl, ctx = {}) {
+    const colorMap = this.lang === 'en'
+      ? { RED: 'RED', BLUE: 'BLUE', GREEN: 'GREEN', YELLOW: 'YELLOW' }
+      : { RED: 'merah', BLUE: 'biru', GREEN: 'hijau', YELLOW: 'kuning' };
+    const rawColor = ctx.color || ctx.activeColor || this.activeColor || '';
+    const colorTxt = colorMap[rawColor] || rawColor;
+    const cardTxt = ctx.card || this.cardRoastLabel(this.getTopDiscard());
+    return String(tpl).split('{color}').join(colorTxt).split('{card}').join(cardTxt);
+  }
+
+  roast(event, ctx = {}) {
+    if (!this.canRoast()) return null;
+    if (this.state === 'MENU' || this.state === 'GAME_OVER') return null;
+    const now = Date.now();
+    if (!this.roastState) this.roastState = { lastAt: 0, counts: {}, recent: [] };
+    const st = this.roastState;
+    if (now - (st.lastAt || 0) < 3500) return null;
+    st.lastAt = now;
+    st.counts[event] = (st.counts[event] || 0) + 1;
+    const table = ROAST_LINES[this.lang] || ROAST_LINES.id;
+    let category = event;
+    if (st.counts[event] >= 2 && table.callback && Math.random() < 0.45) category = 'callback';
+    const pool = table[category] || table.invalidCard || [];
+    if (!pool.length) return null;
+    let choices = pool.filter(line => !st.recent.includes(line));
+    if (!choices.length) choices = pool;
+    const tpl = choices[Math.floor(Math.random() * choices.length)];
+    const line = this.fillRoast(tpl, ctx);
+    st.recent.push(tpl);
+    if (st.recent.length > 4) st.recent.shift();
+    if (typeof ui !== 'undefined' && ui && ui.showRoast) ui.showRoast(line, event);
+    return line;
+  }
+
   cardMatchesColor(card, color) {
     if (card.color === color) return true;
     if (card.color === 'WILD' && this.hasJoker('colorblind')) return true;
@@ -2708,6 +3095,9 @@ class GameEngine {
     const card = this.playerHand.find(c => c.id === cardId);
     if (!card) return;
     this.audio.hoverTick();
+    if (!this.isCardPlayable(card)) {
+      this.roast('invalidCard', { card: this.cardRoastLabel(card) });
+    }
     if (this.selectedCardId === cardId && this.isCardPlayable(card)) {
       this.attemptPlaySelected();
       return;
@@ -2717,10 +3107,17 @@ class GameEngine {
   }
 
   attemptPlaySelected() {
-    if (this.state !== 'PLAYER_TURN' || !this.selectedCardId) return;
+    if (this.state !== 'PLAYER_TURN') return;
     if (this.isOnline && this.activeSeat !== this.mySeat && !this.remoteActing) return;
+    if (!this.selectedCardId) {
+      this.roast('noCard');
+      return;
+    }
     const card = this.playerHand.find(c => c.id === this.selectedCardId);
-    if (!card || !this.isCardPlayable(card)) return;
+    if (!card || !this.isCardPlayable(card)) {
+      if (card) this.roast('invalidCard', { card: this.cardRoastLabel(card) });
+      return;
+    }
 
     if (card.color === 'WILD') {
       this.pendingWildCard = card;
@@ -2806,7 +3203,7 @@ class GameEngine {
     if (this.playerHand.length === 1 && !this.unoCalledThisTurn) {
       this.unoWindowOpen = true;
       this.audio.unoBeep();
-      ui.setStatus('1 CARD REMAINING! Hit UNO! before turn ends.');
+      ui.setStatus('SISA 1 KARTU! Tekan UNO! sebelum giliran berakhir.');
     }
 
     ui.updateAll();
@@ -3053,9 +3450,12 @@ class GameEngine {
       await this.delay(this.isOnline ? 3000 : 1250);
       if (!this.unoCalledThisTurn) {
         this.unoWindowOpen = false;
+        this.roast('forgotUno');
         ui.updateHandAndControls();
-        ui.setStatus('Missed UNO! callout. 2-card penalty!');
+        const msg = 'Lupa tekan UNO! Hukuman +2 kartu.';
+        ui.setStatus(msg);
         await this.triggerDrawOrLauncher(this.activeSeat, 2, true);
+        if (this.isOnline && this.isHost && typeof p2p !== 'undefined') p2p.broadcastState(msg);
       }
     }
     this.unoWindowOpen = false;
@@ -3175,9 +3575,13 @@ class GameEngine {
       ui.updateAll();
       return;
     }
+    const hadPlayableBeforeDraw = this.playerHand.some(c => this.isCardPlayable(c));
     this.selectedCardId = null;
 
     // Resolve accumulated +2/+4 stack if player cannot/does not stack
+    if (this.pendingStack === 0 && hadPlayableBeforeDraw) {
+      this.roast('drawWithPlayable');
+    }
     if (this.pendingStack > 0) {
       const penalty = this.pendingStack;
       this.pendingStack = 0;
@@ -3245,6 +3649,7 @@ class GameEngine {
       return;
     }
     if (this.isOnline && this.activeSeat !== this.mySeat && !this.remoteActing) return;
+    if (this.drawnPlayableCard) this.roast('keepPlayable');
     this.drawnPlayableCard = null;
     await this.advanceTurnTo(this.nextSeatIndex(1));
   }
@@ -3446,8 +3851,24 @@ class GameEngine {
     ui.animateDiscardSlam();
     await this.delay(360);
 
-    // Bot menghabiskan kartu terakhirnya = bot memenangkan permainan
+    // Bot menghabiskan kartu terakhirnya = bot memenangkan permainan.
+    // Aturan resmi UNO: kalau kartu terakhir adalah +2 / Wild +4, lawan tetap kena efeknya sebelum ronde selesai.
     if (bot.hand.length === 0) {
+      const lastType = chosen.type;
+      if (lastType === 'DRAW_2' || lastType === 'HIT_2') {
+        const nextIdx = this.nextSeatIndex(1);
+        ui.setStatus(`${bot.name} keluar dengan ${lastType === 'DRAW_2' ? '+2' : 'Hit 2'}! ${this.seats[nextIdx].name} tetap kena efeknya.`);
+        await this.triggerDrawOrLauncher(nextIdx, 2, false);
+      } else if (lastType === 'WILD_DRAW_4' || lastType === 'WILD_HIT_4') {
+        const nextIdx = this.nextSeatIndex(1);
+        ui.setStatus(`${bot.name} keluar dengan Wild +4! ${this.seats[nextIdx].name} tetap kena efeknya.`);
+        await this.triggerDrawOrLauncher(nextIdx, 4, false);
+      } else if (lastType === 'WILD_ALL_HIT') {
+        ui.setStatus(`${bot.name} keluar dengan Wild All Hit! Semua lawan tetap kena efeknya.`);
+        for (let s = 0; s < this.seats.length; s++) {
+          if (s !== seatIdx) await this.triggerDrawOrLauncher(s, 1, false);
+        }
+      }
       this.audio.unoBeep();
       this.renderer.triggerShake(8, 0.3);
       ui.setStatus(`${bot.name} menghabiskan kartunya!`);
@@ -3498,9 +3919,8 @@ class GameEngine {
 
   promptHumanChallenge(attackerName, previousColor = this.activeColor) {
     return new Promise(resolve => {
-      document.getElementById('challenge-title').textContent = 'WILD +4 DIMAINKAN!';
-      document.getElementById('challenge-desc').textContent =
-        `${attackerName} main Wild +4! Challenge kalau kamu yakin dia masih punya kartu warna ${previousColor} sebelumnya. Kalau challenge gagal, kamu kena +6.`;
+      document.getElementById('challenge-title').textContent = this.t('challengeTitle');
+      document.getElementById('challenge-desc').textContent = this.t('challengeDescDynamic', { name: attackerName, color: previousColor });
       this.pendingChallenge = resolve;
       ui.openModal('modal-challenge');
     });
@@ -3528,7 +3948,7 @@ class GameEngine {
       // Online: lawan manusia di perangkat lain memutuskan lewat modal challenge.
       const text = `${attacker.name} main Wild +4! Challenge kalau kamu yakin dia masih punya kartu warna ${previousColor} sebelumnya. Kalau challenge gagal, kamu kena +6.`;
       this.state = 'WAIT_CHALLENGE';
-      this.remoteChallengeRequest = { challengerSeat: nextIdx, attackerName: attacker.name, text };
+      this.remoteChallengeRequest = { challengerSeat: nextIdx, attackerName: attacker.name, previousColor, text };
       const waitMsg = `Menunggu keputusan challenge dari ${challenger.name}...`;
       ui.setStatus(waitMsg);
       ui.updateAll();
@@ -3548,11 +3968,13 @@ class GameEngine {
 
     if (challenge) {
       if (hadMatchingColor) {
+        if (attacker.isHuman) this.roast('bluffCaught', { color: previousColor });
         ui.setStatus(`BLUFF KETANGKAPAN! ${attacker.name} masih punya kartu warna ${previousColor} → ambil 4 kartu!`);
         ui.spawnPopup('BLUFF KETANGKAPAN! +4', '#cf5656', attackerPop);
         await this.triggerDrawOrLauncher(attackerSeat, 4, true);
         return 1; // Wild +4 batal, penantang yang main berikutnya
       }
+      if (challenger.isHuman) this.roast('challengeWrong', { color: previousColor });
       ui.setStatus(`Challenge gagal! ${attacker.name} tidak punya kartu warna ${previousColor} → ${challenger.name} ambil 6 kartu & dilewati.`);
       ui.spawnPopup('CHALLENGE GAGAL! +6', '#4f9674', challengerPop);
       await this.triggerDrawOrLauncher(nextIdx, 6, true);
@@ -3588,27 +4010,27 @@ class GameEngine {
     }
 
     this.state = 'GAME_OVER';
-    const winMsg = `${winner?.name || 'Pemain'} menghabiskan kartunya duluan dan menang! 🎉`;
+    const winMsg = this.t('finishReasonPP', { name: winner?.name || this.t('guestRole') });
     ui.setStatus(winMsg);
 
     if (this.isOnline) {
       const humanWon = winnerSeat === this.mySeat;
       this.endReason = humanWon
-        ? 'Kamu menghabiskan semua kartu duluan. Menang! 🎉'
-        : `${winner?.name || 'Lawan'} menghabiskan kartunya duluan.`;
+        ? this.t('finishReasonYou')
+        : this.t('finishReasonOther', { name: winner?.name || this.t('guestRole') });
       ui.openEndScreen(humanWon, this.endReason);
       if (this.isHost && typeof p2p !== 'undefined') p2p.broadcastState(winMsg);
       return;
     }
 
     if (this.tableMode === 'PASS_PLAY') {
-      this.endReason = `${winner?.name || 'Pemain'} menghabiskan semua kartu duluan dan menang! 🎉`;
+      this.endReason = this.t('finishReasonPP', { name: winner?.name || this.t('guestRole') });
       ui.openEndScreen(true, this.endReason);
       return;
     }
 
     // Solo: bot menghabiskan kartunya duluan -> game over
-    this.endReason = `${winner?.name || 'Bot'} menghabiskan kartunya duluan. Coba lagi!`;
+    this.endReason = this.t('finishReasonBot', { name: winner?.name || this.t('guestRole') });
     ui.openEndScreen(false, this.endReason);
   }
 
@@ -3788,9 +4210,78 @@ class UIManager {
     this.game = game;
     this.tooltip = document.getElementById('tooltip');
     this.bindEvents();
+    this.applyLanguage();
     this.game.renderer.drawRivalAvatar(document.getElementById('rival-avatar-1'), '#4a7fb5');
     this.game.renderer.drawRivalAvatar(document.getElementById('rival-avatar-2'), '#8462a8');
     this.game.renderer.drawPressureGauge(document.getElementById('pressure-gauge-canvas'), 0.3);
+  }
+
+  t(key, vars) { return this.game.t(key, vars); }
+
+  applyLanguage() {
+    const t = (k) => this.t(k);
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const setHTML = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+    set('menu-subtitle', t('menuSubtitle'));
+    set('btn-start-run', t('start'));
+    set('btn-open-online', t('online'));
+    set('btn-open-rules', t('howTo'));
+    set('btn-menu-lang', t('langMenu'));
+    const ex = document.querySelector('#pick-mode-extreme .mode-card-desc'); if (ex) ex.textContent = t('modeExtremeDesc');
+    const cl = document.querySelector('#pick-mode-classic .mode-card-desc'); if (cl) cl.textContent = t('modeClassicDesc');
+    set('settings-title', t('settingsTitle'));
+    set('lbl-display-audio', t('displayAudio'));
+    set('lbl-lang', t('langLabel'));
+    set('lbl-rules-session', t('rulesSession'));
+    set('set-lang', t('langBtn'));
+    set('set-crt', this.game.crtEnabled ? t('crtOn') : t('crtOff'));
+    set('set-shake', this.game.shakeEnabled ? t('shakeOn') : t('shakeOff'));
+    set('set-audio', (this.game.audio && this.game.audio.muted) ? t('audioOff') : t('audioOn'));
+    set('set-speed', t('speed') + ': ' + this.game.speedMult + 'X');
+    set('set-fullscreen', document.fullscreenElement ? t('fullscreenOn') : t('fullscreenOff'));
+    set('btn-toggle-seats', this.game.tableMode === 'BOTS_3' ? t('tableBots') : t('tablePass'));
+    set('btn-toggle-stack', this.game.allowStacking ? t('stackOn') : t('stackOff'));
+    set('set-stack', this.game.allowStacking ? t('stackOn') : t('stackOff'));
+    set('set-home', t('backMenu'));
+    set('set-restart', t('reset'));
+    set('set-close', t('resume'));
+    set('btn-close-info', t('close'));
+    set('btn-new-run-end', t('newRun'));
+    set('btn-end-menu', t('endMenu'));
+    set('btn-play-card', t('play'));
+    set('btn-fire-launcher', this.game.gameMode === 'CLASSIC' ? t('draw') : t('launcher'));
+    set('btn-uno', t('uno'));
+    set('btn-pass-turn', t('passTurn'));
+    set('btn-play-drawn', t('playDrawn'));
+    set('btn-pass-drawn', t('keepPass'));
+    set('btn-pp-ready', t('ready'));
+    const ppNames = (this.game.seats || []).map(x => x.name);
+    const ppSeat = ppNames[this.game.activeSeat] || ppNames[1] || 'PLAYER 2';
+    set('pp-title', this.game.lang === 'en' ? (ppSeat + ' TURN') : ('GILIRAN ' + ppSeat));
+    setHTML('pp-body', this.game.lang === 'en'
+      ? 'Pass the device to the next player.<br><span style="font-size:13px;">No peeking!</span>'
+      : 'Serahkan perangkat ke pemain berikutnya.<br><span style="font-size:13px;">Jangan intip kartu lawan ya!</span>');
+    set('online-title', t('onlineTitle'));
+    set('online-subtitle', t('onlineSubtitle'));
+    set('online-host-option', t('onlineHostOption'));
+    set('online-join-option', t('onlineJoinOption'));
+    set('room-code-label', t('roomCodeLabel'));
+    const joinInput = document.getElementById('p2p-join-input'); if (joinInput) joinInput.placeholder = t('joinPlaceholder');
+    set('btn-p2p-create', t('createRoom'));
+    set('btn-p2p-join', t('joinRoom'));
+    set('btn-p2p-copy', t('copyCode'));
+    set('btn-p2p-cancel', t('p2pClose'));
+    set('challenge-desc', t('challengeDesc'));
+    set('btn-do-challenge', t('challenge'));
+    set('btn-accept-draw', t('accept4'));
+    const disc = document.getElementById('discard-label'); if (disc) disc.textContent = t('discard');
+    const info = document.getElementById('modal-info');
+    if (info && info.classList.contains('open')) {
+      const title = (document.getElementById('info-title').textContent || '');
+      if (title.includes('CARA MAIN') || title.includes('HOW TO PLAY')) this.openRulesModal();
+      else this.openDeckInfoModal();
+    }
+    if (this.game.state !== 'MENU') this.updateAll();
   }
 
   bindEvents() {
@@ -3855,6 +4346,11 @@ class UIManager {
       this.game.startNewRun();
     });
     document.getElementById('btn-open-rules').addEventListener('click', () => this.openRulesModal());
+    const toggleLang = () => { this.game.setLang(this.game.lang === 'id' ? 'en' : 'id'); this.game.audio.hoverTick(); };
+    const menuLang = document.getElementById('btn-menu-lang');
+    if (menuLang) menuLang.addEventListener('click', toggleLang);
+    const setLang = document.getElementById('set-lang');
+    if (setLang) setLang.addEventListener('click', toggleLang);
 
     document.getElementById('btn-play-card').addEventListener('click', () => this.game.attemptPlaySelected());
     document.getElementById('btn-play-drawn').addEventListener('click', () => this.game.playDrawnCardNow());
@@ -3878,6 +4374,8 @@ class UIManager {
 
     document.getElementById('btn-deck-info').addEventListener('click', () => this.openDeckInfoModal());
     document.getElementById('btn-close-info').addEventListener('click', () => this.closeModal('modal-info'));
+    const infoBackdrop = document.getElementById('modal-info');
+    if (infoBackdrop) infoBackdrop.addEventListener('click', (e) => { if (e.target === infoBackdrop) this.closeModal('modal-info'); });
 
     document.getElementById('btn-settings').addEventListener('click', () => this.openModal('modal-settings'));
     document.getElementById('set-close').addEventListener('click', () => this.closeModal('modal-settings'));
@@ -4021,7 +4519,7 @@ class UIManager {
     modeBadge.className = isClassic ? 'mode-badge classic' : 'mode-badge';
 
     const pill = document.getElementById('hdr-stage-pill');
-    pill.textContent = 'WIN: 0 KARTU';
+    pill.textContent = g.t('winZero');
     pill.className = 'stage-pill';
 
     document.getElementById('hdr-turns').textContent = handCount;
@@ -4029,15 +4527,15 @@ class UIManager {
     document.getElementById('hdr-jams').textContent = g.jamsCount;
     document.getElementById('hdr-money').textContent = `$${g.money}`;
 
-    document.getElementById('hdr-score-now').textContent = `SKOR: ${g.roundScore.toLocaleString()}`;
-    document.getElementById('hdr-score-target').textContent = `SISA ${handCount} KARTU`;
+    document.getElementById('hdr-score-now').textContent = g.t('score', { score: g.roundScore.toLocaleString() });
+    document.getElementById('hdr-score-target').textContent = g.t('cardsLeft', { n: handCount });
     const pct = Math.max(0, Math.min(100, Math.round((1 - handCount / 7) * 100)));
     document.getElementById('hdr-progress-fill').style.width = `${pct}%`;
 
-    document.getElementById('boss-rule-box').innerHTML = `<strong style="color:var(--amber);">Cara menang:</strong> habiskan semua kartu di tanganmu duluan!`;
+    document.getElementById('boss-rule-box').innerHTML = `<strong style="color:var(--amber);">${g.t('winRuleTitle')}</strong> ${g.t('winRule')}`;
 
     const stackBtn = document.getElementById('set-stack');
-    if (stackBtn) stackBtn.textContent = `STACK +2/+4 HOUSE RULE: ${g.allowStacking ? 'ON' : 'OFF'}`;
+    if (stackBtn) stackBtn.textContent = g.allowStacking ? g.t('stackOn') : g.t('stackOff');
   }
 
   renderJokerRack() {
@@ -4093,6 +4591,25 @@ class UIManager {
       void el.offsetWidth;
       el.classList.add('triggered');
     }
+  }
+
+  showRoast(line, event) {
+    const bubble = document.getElementById('roast-bubble');
+    if (!bubble || !line) return;
+    bubble.innerHTML = '';
+    const speaker = document.createElement('div');
+    speaker.className = 'roast-speaker';
+    speaker.textContent = 'ROAST JOKER';
+    const body = document.createElement('div');
+    body.className = 'roast-line';
+    body.textContent = line;
+    bubble.appendChild(speaker);
+    bubble.appendChild(body);
+    bubble.classList.add('show');
+    clearTimeout(this._roastTimer);
+    this._roastTimer = setTimeout(() => bubble.classList.remove('show'), 4600);
+    const idx = this.game.jokers.findIndex(j => j.id === 'roaster');
+    if (idx >= 0) this.pulseJoker(idx);
   }
 
   renderRightDock() {
@@ -4322,6 +4839,7 @@ class UIManager {
         drawBtn.textContent = isClassic ? 'DRAW CARD' : 'FIRE LAUNCHER';
         drawBtn.className = isClassic ? 'tac-btn btn-cobalt' : 'tac-btn btn-coral';
       }
+      playBtn.disabled = !isTurn;
     }
 
     const unoBtn = document.getElementById('btn-uno');
@@ -4459,12 +4977,25 @@ class UIManager {
   }
 
   openDeckInfoModal() {
-    document.getElementById('info-title').textContent = 'INFO DECK & ATURAN';
+    const en = this.game.lang === 'en';
+    document.getElementById('info-title').textContent = en ? 'DECK & RULES INFO' : 'INFO DECK & ATURAN';
     const counts = { RED: 0, BLUE: 0, GREEN: 0, YELLOW: 0, WILD: 0 };
     for (const c of this.game.reserveDeck) counts[c.color] = (counts[c.color] || 0) + 1;
     const isClassic = this.game.gameMode === 'CLASSIC';
     const solo = !this.game.isOnline && this.game.tableMode !== 'PASS_PLAY';
-    document.getElementById('info-content').innerHTML = `
+    document.getElementById('info-content').innerHTML = en ? `
+      <div class="recess-bay" style="padding:10px;">
+        <div style="font-family:var(--font-pixel); font-size:9px; color:var(--amber); margin-bottom:5px;">DECK LEFT (${this.game.reserveDeck.length} CARDS)</div>
+        <div>RED: ${counts.RED} | BLUE: ${counts.BLUE} | GREEN: ${counts.GREEN} | YELLOW: ${counts.YELLOW} | WILD: ${counts.WILD}</div>
+      </div>
+      <div class="recess-bay" style="padding:10px; line-height:1.35;">
+        <div><strong>Mode:</strong> ${isClassic ? 'Classic UNO (official: 0-9, Skip, Reverse, +2, Wild, Wild +4, special opening, Draw-to-Play, Wild +4 challenge)' : 'Extreme (1-9, Discard All, Hit 2, Wild Hit 4, Wild All Hit, Launcher)'}</div>
+        <div><strong>Win:</strong> empty your hand first!</div>
+        <div><strong>UNO:</strong> press UNO! with 1 card left (or 2 before playing) to avoid a +2 penalty.</div>
+        <div><strong>Stack +2/+4:</strong> ${this.game.allowStacking ? 'ON (house rule) - +2/+4 can be stacked.' : 'OFF (official) - +2/+4 resolves immediately and is skipped.'}</div>
+        ${solo ? '<div><strong>Jokers & Mods:</strong> optional - buy them in Armory Shop after winning a round.</div>' : ''}
+      </div>
+    ` : `
       <div class="recess-bay" style="padding:10px;">
         <div style="font-family:var(--font-pixel); font-size:9px; color:var(--amber); margin-bottom:5px;">SISA DECK (${this.game.reserveDeck.length} KARTU)</div>
         <div>Merah: ${counts.RED} | Biru: ${counts.BLUE} | Hijau: ${counts.GREEN} | Kuning: ${counts.YELLOW} | Wild: ${counts.WILD}</div>
@@ -4473,26 +5004,39 @@ class UIManager {
         <div><strong>Mode:</strong> ${isClassic ? 'Classic UNO (aturan resmi: 0-9, Skip, Reverse, +2, Wild, Wild +4, kartu awal spesial, Draw-to-Play, challenge Wild +4)' : 'Extreme (1-9, Discard All, Hit 2, Wild Hit 4, Wild All Hit, Launcher)'}</div>
         <div><strong>Cara menang:</strong> habiskan semua kartu di tanganmu duluan!</div>
         <div><strong>UNO:</strong> tekan tombol UNO! saat sisa 1 kartu (boleh juga saat masih 2 kartu sebelum main) agar tidak kena hukuman +2 kartu.</div>
-        <div><strong>Stack +2/+4:</strong> ${this.game.allowStacking ? 'ON (house rule) — +2/+4 bisa ditumpuk berantai.' : 'OFF (aturan resmi) — +2/+4 langsung kena pemain berikutnya & dilewati.'}</div>
-        ${solo ? '<div><strong>Joker & Mod:</strong> opsional — bisa dibeli di Toko Armory setelah menang ronde.</div>' : ''}
+        <div><strong>Stack +2/+4:</strong> ${this.game.allowStacking ? 'ON (house rule) - +2/+4 bisa ditumpuk berantai.' : 'OFF (aturan resmi) - +2/+4 langsung kena pemain berikutnya & dilewati.'}</div>
+        ${solo ? '<div><strong>Joker & Mod:</strong> opsional - bisa dibeli di Toko Armory setelah menang ronde.</div>' : ''}
       </div>
     `;
     this.openModal('modal-info');
   }
 
   openRulesModal() {
-    document.getElementById('info-title').textContent = 'CARA MAIN (ATURAN UNO)';
-    document.getElementById('info-content').innerHTML = `
+    const en = this.game.lang === 'en';
+    document.getElementById('info-title').textContent = en ? 'HOW TO PLAY (UNO RULES)' : 'CARA MAIN (ATURAN UNO)';
+    document.getElementById('info-content').innerHTML = en ? `
+      <div>1. <strong>Goal:</strong> be the first to empty your hand. Each player starts with 7 cards. No score target, ante, or turn limit.</div>
+      <div>2. <strong>Opening card:</strong> the top deck card becomes the starting discard. <strong>Wild +4</strong> is returned and a new card is drawn. Plain <strong>Wild</strong>: the first player chooses the starting color. <strong>Skip</strong>: first player is skipped. <strong>Reverse</strong>: direction flips (in 2-player this acts like Skip, so player 2 starts). <strong>+2</strong>: first player draws 2 and is skipped.</div>
+      <div>3. <strong>How to play:</strong> play one card matching the <em>active color</em>, <em>number</em>, or <em>symbol</em>. Wild cards can be played anytime and let you choose the color. If you have no legal card, draw 1 card; if the drawn card is playable you may play it immediately (Draw-to-Play), otherwise your turn passes.</div>
+      <div>4. <strong>Action cards:</strong> <strong>Skip</strong> = next player loses a turn. <strong>Reverse</strong> = reverses direction (2-player: works like Skip). <strong>+2 / Draw Two</strong> = next player draws 2 and is skipped. <strong>Wild</strong> = choose color. <strong>Wild +4</strong> = choose color, next player draws 4 and is skipped.</div>
+      <div>5. <strong>Wild +4 challenge (official):</strong> Wild +4 may only be played if you have no card matching the previous active color. The next player may <em>challenge</em>: if you bluffed, <strong>you</strong> draw 4 and the challenger plays; if the challenge is wrong, the challenger draws <strong>6</strong> and is skipped. If they don't challenge, they draw 4 and are skipped.</div>
+      <div>6. <strong>UNO:</strong> press UNO! when you are down to 1 card (or when you have 2 before playing). If you forget until the turn ends, you draw 2 penalty cards.</div>
+      <div>7. <strong>Last card:</strong> if your last card is +2 or Wild +4, the next player still takes its effect before the round ends.</div>
+      <div>8. <strong>Stack +2/+4 (optional house rule):</strong> when ON, +2/+4 can be stacked (+2 can be answered with +2 or +4; +4 only with +4). When OFF, official rules apply (effect resolves immediately and Wild +4 challenge is active).</div>
+      <div>9. <strong>Extreme mode:</strong> extra special cards - Discard All (discard all same-color cards), Hit 2, Wild Hit 4, Wild All Hit (all opponents get a Launcher shot), and Extreme Launcher (0-5 random cards per shot).</div>
+      <div>10. <strong>Score & Jokers (optional, solo):</strong> played cards generate points and round rewards can buy Jokers/Mods in the Armory Shop. Bonuses are for fun - winning is still decided by emptying your hand first.</div>
+      <div>11. <strong>Online 1v1:</strong> host creates a room and shares the code; friend joins via Join Room. Works in browser (GitHub Pages/HTTPS) using PeerJS + WebRTC. The same rules (including Wild +4 challenge) apply online.</div>
+    ` : `
       <div>1. <strong>Tujuan:</strong> jadilah yang pertama menghabiskan semua kartu di tangan. Tiap pemain mulai dengan 7 kartu; tidak ada target skor, ante, atau batas giliran.</div>
       <div>2. <strong>Kartu awal:</strong> kartu teratas dari deck jadi kartu buangan pertama. Kalau <strong>Wild +4</strong>, kartu dikembalikan & ambil kartu lain. <strong>Wild</strong> biasa: pemain pertama pilih warna awal. <strong>Skip</strong>: pemain pertama dilewati. <strong>Reverse</strong>: arah putaran dibalik (di 2 pemain = Skip, pemain kedua mulai). <strong>+2</strong>: pemain pertama ambil 2 kartu & dilewati.</div>
-      <div>3. <strong>Cara main:</strong> buang 1 kartu yang cocok dengan <em>warna aktif</em>, <em>angka</em>, atau <em>simbol</em> kartu teratas. Kartu Wild bisa dimainkan kapan saja lalu pilih warnanya. Kalau tidak punya kartu cocok, ambil 1 kartu dari deck; kalau kartu hasil ambil cocok, boleh langsung dimainkan (Draw-to-Play) — kalau tidak, giliran lewat.</div>
+      <div>3. <strong>Cara main:</strong> buang 1 kartu yang cocok dengan <em>warna aktif</em>, <em>angka</em>, atau <em>simbol</em> kartu teratas. Kartu Wild bisa dimainkan kapan saja lalu pilih warnanya. Kalau tidak punya kartu cocok, ambil 1 kartu dari deck; kalau kartu hasil ambil cocok, boleh langsung dimainkan (Draw-to-Play) - kalau tidak, giliran lewat.</div>
       <div>4. <strong>Kartu aksi:</strong> <strong>Skip</strong> = lawan kehilangan giliran. <strong>Reverse</strong> = balik arah putaran (2 pemain: berlaku seperti Skip). <strong>+2 / Draw Two</strong> = pemain berikutnya ambil 2 kartu & dilewati. <strong>Wild</strong> = pilih warna. <strong>Wild +4</strong> = pilih warna, pemain berikutnya ambil 4 kartu & dilewati.</div>
       <div>5. <strong>Challenge Wild +4 (resmi):</strong> Wild +4 hanya boleh dimainkan kalau kamu tidak punya kartu sewarna dengan warna aktif sebelumnya. Lawan boleh <em>challenge</em>: kalau benar kamu bluff, <strong>kamu</strong> yang ambil 4 kartu dan lawan main; kalau challenge salah, lawan ambil <strong>6 kartu</strong> & dilewati. Kalau lawan tidak challenge, dia ambil 4 kartu & dilewati.</div>
       <div>6. <strong>UNO:</strong> tekan tombol UNO! saat sisa 1 kartu (boleh juga saat masih 2 kartu sebelum main). Kalau lupa sampai giliran selesai, kena hukuman +2 kartu.</div>
       <div>7. <strong>Kartu terakhir:</strong> kalau kartu terakhirmu +2 atau Wild +4, lawan tetap kena efeknya sebelum ronde selesai.</div>
       <div>8. <strong>Stack +2/+4 (house rule, opsional):</strong> kalau ON, +2/+4 bisa ditumpuk berantai (+2 boleh ditimpa +2 atau +4; +4 hanya +4). Kalau OFF, main sesuai aturan resmi (langsung kena & dilewati) dan challenge Wild +4 aktif.</div>
-      <div>9. <strong>Mode Extreme:</strong> tambahan kartu spesial — Discard All (buang semua kartu sewarna sekaligus), Hit 2, Wild Hit 4, Wild All Hit (semua lawan kena Launcher), dan Extreme Launcher (0-5 kartu acak per tembakan).</div>
-      <div>10. <strong>Skor & Joker (opsional, solo):</strong> kartu yang kamu mainkan menghasilkan poin, dan uang hadiah ronde bisa dipakai beli Joker/Mod di Toko Armory. Semua bonus buat seru-seruan — menang tetap ditentukan siapa yang habis kartunya duluan.</div>
+      <div>9. <strong>Mode Extreme:</strong> tambahan kartu spesial - Discard All (buang semua kartu sewarna sekaligus), Hit 2, Wild Hit 4, Wild All Hit (semua lawan kena Launcher), dan Extreme Launcher (0-5 kartu acak per tembakan).</div>
+      <div>10. <strong>Skor & Joker (opsional, solo):</strong> kartu yang kamu mainkan menghasilkan poin, dan uang hadiah ronde bisa dipakai beli Joker/Mod di Toko Armory. Semua bonus buat seru-seruan - menang tetap ditentukan siapa yang habis kartunya duluan.</div>
       <div>11. <strong>Online Mabar:</strong> host buat room dan bagikan kode, teman masuk lewat Join Room. Jalan di browser (GitHub Pages/HTTPS) memakai PeerJS + WebRTC. Aturan yang sama (termasuk challenge Wild +4) berlaku online.</div>
     `;
     this.openModal('modal-info');
@@ -4502,16 +5046,16 @@ class UIManager {
     this.closeAllModals();
     const g = this.game;
     const t = document.getElementById('end-title');
-    t.textContent = win ? 'MENANG! 🎉' : 'KALAH 😢';
+    t.textContent = win ? g.t('win') : g.t('lose');
     t.style.color = win ? 'var(--sage)' : 'var(--coral)';
 
     let extra = '';
     if (g.isOnline) {
-      extra = `<p style="color:var(--amber);">Online 1v1 — kamu ${g.isHost ? 'Host (P1)' : 'Tamu (P2)'}</p>`;
+      extra = `<p style="color:var(--amber);">${g.t('onlineEnd', { role: g.isHost ? g.t('hostRole') : g.t('guestRole') })}</p>`;
     } else if (g.tableMode === 'PASS_PLAY') {
-      extra = `<p style="color:var(--amber);">Pass & Play — ${g.winnerSeat === 0 ? 'PLAYER 1' : 'PLAYER 2'} menang</p>`;
+      extra = `<p style="color:var(--amber);">${g.t('passEnd', { name: g.winnerSeat === 0 ? 'PLAYER 1' : 'PLAYER 2' })}</p>`;
     } else {
-      extra = `<p style="color:var(--amber);">Ronde ${g.roundNum} • Skor: ${g.roundScore.toLocaleString()}</p>`;
+      extra = `<p style="color:var(--amber);">${g.t('roundEnd', { round: g.roundNum, score: g.roundScore.toLocaleString() })}</p>`;
     }
 
     document.getElementById('end-body').innerHTML = `
@@ -4520,9 +5064,9 @@ class UIManager {
     `;
 
     const mainBtn = document.getElementById('btn-new-run-end');
-    if (g.isOnline && !g.isHost) mainBtn.textContent = 'MINTA REMATCH';
-    else if (g.isOnline) mainBtn.textContent = 'REMATCH';
-    else mainBtn.textContent = 'MAIN LAGI';
+    if (g.isOnline && !g.isHost) mainBtn.textContent = g.t('requestRematch');
+    else if (g.isOnline) mainBtn.textContent = g.t('rematch');
+    else mainBtn.textContent = g.t('newRun');
     this.openModal('modal-end');
   }
 }
@@ -4982,9 +5526,11 @@ class P2PManager {
 
     if (req) {
       const ctitle = document.getElementById('challenge-title');
-      if (ctitle) ctitle.textContent = 'WILD +4 DIMAINKAN!';
+      if (ctitle) ctitle.textContent = g.t('challengeTitle');
       const desc = document.getElementById('challenge-desc');
-      if (desc) desc.textContent = req.text || 'Lawan main Wild +4! Challenge atau terima +4.';
+      if (desc) desc.textContent = (req.attackerName && req.previousColor)
+        ? g.t('challengeDescDynamic', { name: req.attackerName, color: req.previousColor })
+        : (req.text || g.t('challengeDesc'));
       this.ui.openModal('modal-challenge');
     } else if (hadChallenge) {
       this.ui.closeModal('modal-challenge');
