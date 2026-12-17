@@ -1,0 +1,5071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UNO EXTREME: JOKER PROTOCOL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #13171e;
+    --surface-1: #1a2029;
+    --surface-2: #222936;
+    --surface-recess: #10141a;
+    --border-ink: #0a0d12;
+    --border-trim: #374357;
+    --text-main: #e8e4da;
+    --text-dim: #8f9bb0;
+    --card-cream: #efe9dc;
+
+    /* Muted Eye-Friendly Cyber-Arcade Palette */
+    --amber: #d99b38;
+    --amber-dark: #8f621b;
+    --coral: #cf5656;
+    --coral-dark: #873131;
+    --cobalt: #4a7fb5;
+    --cobalt-dark: #2c5178;
+    --sage: #4f9674;
+    --sage-dark: #2d5e47;
+    --violet: #8462a8;
+    --violet-dark: #52396e;
+
+    /* UNO Muted Card Colors */
+    --uno-red: #c94a4a;
+    --uno-blue: #3f76b5;
+    --uno-green: #428f68;
+    --uno-yellow: #d49b35;
+
+    --font-pixel: 'Press Start 2P', monospace;
+    --font-vt: 'VT323', monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    image-rendering: pixelated;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: var(--font-vt);
+    font-size: 18px;
+  }
+
+  /* Procedural Oscilloscope & Hex-Grid Background Canvas */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* 60fps Particle, Energy Beam & Flying Card FX Canvas */
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 420;
+    pointer-events: none;
+  }
+
+  /* Subtle CRT Scanline & Vignette Overlay */
+  #crt-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(16, 20, 26, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+      radial-gradient(circle at center, transparent 62%, rgba(8, 10, 14, 0.55) 100%);
+    background-size: 100% 4px, 100% 100%;
+    transition: opacity 0.2s;
+  }
+  #crt-overlay.hidden { opacity: 0; }
+
+  /* Tactical Chassis & Recessed Panels */
+  .chassis-panel {
+    background: var(--surface-1);
+    border: 3px solid var(--border-ink);
+    box-shadow:
+      inset 2px 2px 0 rgba(232, 228, 218, 0.08),
+      inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+      0 3px 0 rgba(0, 0, 0, 0.6);
+    border-radius: 5px;
+  }
+
+  .recess-bay {
+    background: var(--surface-recess);
+    border: 2px solid var(--border-ink);
+    box-shadow:
+      inset 2px 2px 0 rgba(0, 0, 0, 0.65),
+      inset -1px -1px 0 rgba(232, 228, 218, 0.06);
+    border-radius: 4px;
+  }
+
+  /* Tactile Arcade Buttons */
+  .tac-btn {
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    line-height: 1.35;
+    color: var(--text-main);
+    text-shadow: 1px 2px 0 #0a0d12;
+    border: 3px solid var(--border-ink);
+    border-radius: 5px;
+    padding: 7px 10px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.06s ease, filter 0.1s ease;
+    box-shadow:
+      inset 2px 2px 0 rgba(255, 255, 255, 0.22),
+      inset -2px -3px 0 rgba(0, 0, 0, 0.45),
+      0 3px 0 var(--border-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .tac-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+  .tac-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45), 0 1px 0 var(--border-ink);
+  }
+  .tac-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+  }
+
+  .btn-amber { background: var(--amber); color: #161108; text-shadow: 1px 1px 0 rgba(255,255,255,0.35); }
+  .btn-coral { background: var(--coral); }
+  .btn-cobalt { background: var(--cobalt); }
+  .btn-sage { background: var(--sage); }
+  .btn-violet { background: var(--violet); }
+  .btn-slate { background: #2d3646; }
+
+  /* ==========================================================================
+     ORIGINAL 3-TIER TACTICAL WORKSTATION LAYOUT (100vh, Zero Scroll)
+     ========================================================================== */
+  #workstation {
+    position: relative;
+    z-index: 10;
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 56px 1fr 206px;
+    gap: 8px;
+    padding: 8px;
+    will-change: transform;
+  }
+
+  /* 1. TOP COMMAND HEADER BAR */
+  #command-header {
+    display: grid;
+    grid-template-columns: 385px 1fr 305px;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 10px;
+  }
+
+  /* Header Left: Round info + Mode Badge + Win Pill */
+  .hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ante-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ante-label-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    color: var(--amber);
+  }
+  .ante-pips {
+    display: flex;
+    gap: 3px;
+  }
+  .ante-pip {
+    width: 10px;
+    height: 7px;
+    background: #252e3d;
+    border: 1px solid #0a0d12;
+  }
+  .ante-pip.done { background: var(--sage); }
+  .ante-pip.active { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+
+  .stage-pill {
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    border: 2px solid var(--border-ink);
+    background: var(--sage-dark);
+    color: var(--text-main);
+    cursor: help;
+    white-space: nowrap;
+  }
+  .stage-pill.big { background: var(--amber-dark); }
+  .stage-pill.boss { background: var(--coral-dark); border-color: var(--coral); }
+
+  .mode-badge {
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    padding: 5px 7px;
+    border-radius: 4px;
+    border: 2px solid var(--border-ink);
+    background: var(--coral-dark);
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .mode-badge.classic {
+    background: var(--cobalt-dark);
+    color: #a9d2fa;
+  }
+
+  /* Header Center: Segmented Score Progress Bar + Turns/Passes LEDs */
+  .hdr-center {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .led-counter-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 3px 8px;
+    min-width: 62px;
+  }
+  .led-lbl {
+    font-family: var(--font-pixel);
+    font-size: 6.5px;
+    color: var(--text-dim);
+  }
+  .led-num {
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .progress-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .progress-text-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-pixel);
+    font-size: 8.5px;
+  }
+  .progress-track {
+    height: 16px;
+    background: var(--surface-recess);
+    border: 2px solid var(--border-ink);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--sage) 0px,
+      var(--sage) 10px,
+      #3d7a5d 10px,
+      #3d7a5d 12px
+    );
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .progress-ticks {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0%,
+      transparent 24.5%,
+      rgba(10, 13, 18, 0.65) 25%
+    );
+    pointer-events: none;
+  }
+
+  /* Header Right: Wallet + Deck/Info + Settings */
+  .hdr-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+  }
+  .wallet-readout {
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    color: var(--amber);
+    padding: 6px 10px;
+    min-width: 72px;
+    text-align: center;
+  }
+
+  /* 2. MIDDLE 3-COLUMN TACTICAL ARENA */
+  #middle-arena {
+    display: grid;
+    grid-template-columns: 228px 1fr 252px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  /* LEFT DOCK: ACTIVE JOKERS VERTICAL RACK */
+  #left-joker-dock {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .dock-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    color: var(--amber);
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--border-trim);
+  }
+  #joker-rack-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  .joker-cartridge-slot {
+    flex: 1;
+    max-height: 68px;
+    border: 2px dashed rgba(143, 155, 176, 0.22);
+    border-radius: 5px;
+    background: rgba(16, 20, 26, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .joker-cartridge {
+    width: 100%;
+    height: 100%;
+    background: var(--surface-2);
+    border: 2px solid var(--border-ink);
+    border-left: 5px solid var(--amber);
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.1), 0 2px 0 var(--border-ink);
+    transition: transform 0.1s ease, background 0.12s ease;
+  }
+  .joker-cartridge:hover {
+    transform: translateX(4px);
+    background: #2a3342;
+  }
+  .joker-cartridge.triggered {
+    animation: cartridgePulse 0.28s ease-out;
+    border-color: var(--amber);
+    box-shadow: 0 0 12px rgba(217, 155, 56, 0.55);
+  }
+  @keyframes cartridgePulse {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.05) translateX(6px); }
+    100% { transform: scale(1); }
+  }
+  .joker-sprite-box {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--border-ink);
+    border-radius: 3px;
+    background: #12161d;
+  }
+  .jk-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .jk-name {
+    font-family: var(--font-pixel);
+    font-size: 7.5px;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .jk-sub {
+    font-family: var(--font-vt);
+    font-size: 14px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .jk-sell-mini {
+    font-family: var(--font-pixel);
+    font-size: 6.5px;
+    padding: 3px 5px;
+    background: #151a22;
+    color: var(--amber);
+    border: 1px solid var(--border-trim);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .jk-sell-mini:hover {
+    background: var(--coral-dark);
+    color: #fff;
+  }
+
+  /* CENTER ARENA: RIVAL POD + LAUNCHER MACHINE + DISCARD PILE */
+  #center-table {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    position: relative;
+  }
+
+  /* Rival Bot Pod */
+  #rival-arena-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .rival-pod {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    background: rgba(26, 32, 41, 0.92);
+    border: 2px solid var(--border-trim);
+    border-radius: 6px;
+    box-shadow: 0 3px 0 var(--border-ink);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .rival-pod.active-turn {
+    border-color: var(--amber);
+    box-shadow: 0 0 12px rgba(217, 155, 56, 0.45), 0 3px 0 var(--border-ink);
+    transform: translateY(-2px);
+  }
+  .rival-avatar {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--border-ink);
+    border-radius: 4px;
+    background: #10141a;
+  }
+  .rival-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .rival-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-pixel);
+    font-size: 7.5px;
+  }
+  .rival-fan {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding-left: 4px;
+  }
+  .rival-card-back {
+    width: 18px;
+    height: 26px;
+    border-radius: 3px;
+    border: 2px solid var(--border-ink);
+    background: repeating-linear-gradient(
+      45deg,
+      #2a3547 0px,
+      #2a3547 3px,
+      #1d2533 3px,
+      #1d2533 6px
+    );
+    margin-left: -9px;
+  }
+  .rival-card-back:first-child { margin-left: 0; }
+  .direction-pill {
+    font-family: var(--font-pixel);
+    font-size: 7.5px;
+    padding: 5px 8px;
+    background: var(--surface-2);
+    border: 2px solid var(--border-ink);
+    border-radius: 4px;
+    color: var(--sage);
+  }
+  .stack-badge {
+    font-family:var(--font-pixel);
+    font-size: 8px;
+    padding: 4px 8px;
+    background: var(--coral);
+    color: #fff;
+    border: 2px solid var(--border-ink);
+    border-radius: 4px;
+    animation: unoPulse 0.45s infinite alternate;
+    display: none;
+  }
+
+  /* Center Machines Row: Industrial Extreme Launcher + Discard Pile */
+  #table-machines-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    width: 100%;
+  }
+
+  /* INDUSTRIAL-ARCADE EXTREME LAUNCHER MODULE */
+  #launcher-unit {
+    width: 224px;
+    background: linear-gradient(180deg, #2b3340 0%, #1d232d 100%);
+    border: 3px solid var(--border-ink);
+    border-radius: 7px;
+    box-shadow:
+      inset 2px 2px 0 rgba(255,255,255,0.12),
+      inset -2px -3px 0 rgba(0,0,0,0.55),
+      0 5px 0 var(--border-ink);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.15s ease;
+  }
+  #launcher-unit.must-press {
+    box-shadow:
+      0 0 18px rgba(217, 155, 56, 0.55),
+      0 5px 0 var(--border-ink);
+    animation: launcherReady 0.9s infinite alternate;
+  }
+  @keyframes launcherReady {
+    from { transform: scale(1); }
+    to { transform: scale(1.03); }
+  }
+  #launcher-unit.charging {
+    animation: machineVibrate 0.07s infinite;
+  }
+  @keyframes machineVibrate {
+    0% { transform: translate(-2px, 1px); }
+    50% { transform: translate(2px, -1px); }
+    100% { transform: translate(-1px, -1px); }
+  }
+
+  .hazard-strip {
+    height: 9px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--amber) 0px,
+      var(--amber) 8px,
+      #161a21 8px,
+      #161a21 16px
+    );
+    border-bottom: 2px solid var(--border-ink);
+  }
+  .hazard-strip.bottom {
+    border-bottom: none;
+    border-top: 2px solid var(--border-ink);
+  }
+  .launcher-body {
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .launcher-title-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    color: var(--amber);
+  }
+  .launcher-telemetry-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 8px;
+    align-items: center;
+    background: var(--surface-recess);
+    border: 2px solid var(--border-ink);
+    border-radius: 4px;
+    padding: 5px 7px;
+  }
+  #pressure-gauge-canvas {
+    width: 40px;
+    height: 40px;
+  }
+  .led-array-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .led-bank {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+  }
+  .led-cell {
+    height: 11px;
+    background: #232a36;
+    border: 1px solid #0a0d12;
+    border-radius: 2px;
+  }
+  .led-cell.lit-sage { background: var(--sage); box-shadow: 0 0 6px var(--sage); }
+  .led-cell.lit-amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .led-cell.lit-coral { background: var(--coral); box-shadow: 0 0 8px var(--coral); }
+
+  .ejector-slot {
+    width: 100%;
+    height: 12px;
+    background: #090b0f;
+    border: 2px solid #414d63;
+    border-radius: 3px;
+    box-shadow: inset 0 3px 5px #000;
+  }
+  .launcher-fire-plate {
+    width: 100%;
+    padding: 7px 6px;
+    font-family: var(--font-pixel);
+    font-size: 8.5px;
+    text-align: center;
+    color: var(--text-main);
+    background: var(--coral-dark);
+    border: 2px solid var(--border-ink);
+    border-radius: 4px;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.25), 0 2px 0 var(--border-ink);
+  }
+
+  /* CLASSIC UNO DRAW DECK POD */
+  #classic-deck-unit {
+    width: 216px;
+    background: linear-gradient(180deg, #232d3d 0%, #18202c 100%);
+    border: 3px solid var(--border-ink);
+    border-radius: 7px;
+    padding: 9px 10px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    box-shadow:
+      inset 2px 2px 0 rgba(255,255,255,0.12),
+      inset -2px -3px 0 rgba(0,0,0,0.55),
+      0 5px 0 var(--border-ink);
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.15s ease;
+  }
+  #classic-deck-unit.must-press {
+    box-shadow: 0 0 18px rgba(74, 127, 181, 0.7), 0 5px 0 var(--border-ink);
+    animation: launcherReady 0.9s infinite alternate;
+  }
+  .classic-deck-stack {
+    width: 76px;
+    height: 102px;
+    border-radius: 6px;
+    border: 3px solid var(--border-ink);
+    background: repeating-linear-gradient(
+      45deg,
+      #2c3b52 0px,
+      #2c3b52 4px,
+      #1d2736 4px,
+      #1d2736 8px
+    );
+    box-shadow:
+      3px 3px 0 #131822,
+      6px 6px 0 var(--border-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.12s ease;
+  }
+  #classic-deck-unit:hover .classic-deck-stack {
+    transform: translate(-2px, -3px);
+  }
+  .classic-deck-oval {
+    width: 54px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--coral);
+    border: 2px solid var(--card-cream);
+    transform: rotate(-22deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    color: var(--amber);
+    text-shadow: 1px 1px 0 #0a0d12;
+  }
+  .classic-draw-plate {
+    width: 100%;
+    padding: 7px 6px;
+    font-family: var(--font-pixel);
+    font-size: 8.5px;
+    text-align: center;
+    color: var(--text-main);
+    background: var(--cobalt);
+    border: 2px solid var(--border-ink);
+    border-radius: 4px;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.25), 0 2px 0 var(--border-ink);
+  }
+
+  /* Discard Pile & Active Color Ring */
+  #discard-station {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  #discard-ring {
+    width: 124px;
+    height: 152px;
+    border-radius: 10px;
+    border: 3px solid var(--uno-red);
+    background: rgba(16, 20, 26, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 0 16px rgba(201, 74, 74, 0.3), inset 0 0 12px rgba(0, 0, 0, 0.6);
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .discard-underlay {
+    position: absolute;
+    width: 86px;
+    height: 120px;
+    border-radius: 7px;
+    background: #273040;
+    border: 2px solid var(--border-ink);
+    transform: rotate(-8deg) translate(-4px, 2px);
+  }
+  #active-color-tag {
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 2px solid var(--border-ink);
+    background: var(--uno-red);
+    color: #fff;
+  }
+
+  /* Tactical Status Feed Strip */
+  #status-feed {
+    width: 100%;
+    max-width: 580px;
+    padding: 5px 12px;
+    font-family: var(--font-pixel);
+    font-size: 8.5px;
+    color: var(--text-main);
+    text-align: center;
+    border-left: 4px solid var(--amber);
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* RIGHT DOCK: MOD CARDS + SCORE FORMULA REACTOR */
+  #right-telemetry-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .mod-rack-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    height: 92px;
+  }
+  .mod-slot-box {
+    border: 2px dashed rgba(143, 155, 176, 0.22);
+    border-radius: 5px;
+    background: rgba(16, 20, 26, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mod-cartridge {
+    width: 100%;
+    height: 100%;
+    background: var(--surface-2);
+    border: 2px solid var(--border-ink);
+    border-top: 4px solid var(--violet);
+    border-radius: 4px;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.1s;
+  }
+  .mod-cartridge:hover {
+    transform: translateY(-3px);
+    background: #2a3342;
+  }
+  .mod-name {
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    color: var(--text-main);
+    line-height: 1.25;
+  }
+  .mod-use-pill {
+    font-family: var(--font-pixel);
+    font-size: 6.5px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--violet);
+    color: #fff;
+  }
+
+  /* SCORE FORMULA REACTOR */
+  #score-reactor {
+    flex: 1;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .reactor-label {
+    font-family: var(--font-pixel);
+    font-size: 7.5px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+  #play-eval-tag {
+    font-family: var(--font-pixel);
+    font-size: 8.5px;
+    color: var(--amber);
+    text-align: center;
+    min-height: 14px;
+  }
+  .nixie-equation {
+    display: grid;
+    grid-template-columns: 1fr 20px 1fr;
+    align-items: center;
+    gap: 4px;
+  }
+  .nixie-box {
+    padding: 10px 6px;
+    border-radius: 5px;
+    border: 2px solid var(--border-ink);
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    text-align: center;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.65);
+  }
+  .nixie-chips {
+    background: #18283b;
+    color: #7ab8f5;
+    border-color: var(--cobalt);
+  }
+  .nixie-mult {
+    background: #361b1e;
+    color: #f28585;
+    border-color: var(--coral);
+  }
+  .nixie-x {
+    font-family: var(--font-pixel);
+    font-size: 11px;
+    color: var(--coral);
+    text-align: center;
+  }
+  @keyframes nixieShake {
+    0% { transform: scale(1) rotate(0deg); }
+    35% { transform: scale(1.16) rotate(-2deg); }
+    70% { transform: scale(1.08) rotate(2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+  .nixie-pop { animation: nixieShake 0.22s ease-out; }
+
+  .boss-rule-readout {
+    padding: 6px 8px;
+    font-size: 15px;
+    line-height: 1.15;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border-trim);
+  }
+
+  /* 3. BOTTOM PLAYER DECK CONSOLE */
+  #bottom-console {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 4px 12px 2px;
+  }
+  #player-hand-fan {
+    width: 100%;
+    height: 136px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+  }
+
+  /* Cream-Stock Retro Pixel Playing Cards */
+  .uno-card {
+    width: 88px;
+    height: 124px;
+    border-radius: 7px;
+    border: 3px solid var(--border-ink);
+    background: var(--card-cream);
+    box-shadow: 0 4px 0 var(--border-ink), 0 6px 12px rgba(0,0,0,0.45);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1.25, 0.36, 1), filter 0.14s ease, margin 0.16s ease;
+    flex-shrink: 0;
+  }
+  @keyframes cardDealIn {
+    0% { opacity: 0; transform: translateY(34px) scale(0.75); }
+    100% { opacity: 1; }
+  }
+  .uno-card.deal-anim {
+    animation: cardDealIn 0.24s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+  }
+  @keyframes discardSlam {
+    0% { transform: scale(1.26) rotate(-10deg); }
+    65% { transform: scale(0.95) rotate(6deg); }
+    100% { transform: scale(1) rotate(4deg); }
+  }
+  .discard-slam {
+    animation: discardSlam 0.24s cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+  .uno-card canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    display: block;
+  }
+  .uno-card.playable {
+    box-shadow: 0 0 10px rgba(232, 228, 218, 0.42), 0 4px 0 var(--border-ink);
+  }
+  .uno-card.unplayable {
+    filter: brightness(0.58) saturate(0.6);
+  }
+  .uno-card:hover {
+    transform: translateY(-18px) scale(1.07) !important;
+    z-index: 80 !important;
+  }
+  .uno-card.selected {
+    transform: translateY(-25px) scale(1.09) !important;
+    box-shadow: 0 0 16px var(--amber), 0 5px 0 var(--border-ink) !important;
+    z-index: 90 !important;
+  }
+
+  /* Card Editions */
+  .ed-foil::after, .ed-holo::after, .ed-poly::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .ed-foil::after {
+    background: linear-gradient(125deg, rgba(74, 127, 181, 0.45), rgba(255,255,255,0.45), rgba(74, 127, 181, 0.45));
+  }
+  .ed-holo::after {
+    background: linear-gradient(135deg, rgba(207, 86, 86, 0.42), rgba(217, 155, 56, 0.35), rgba(74, 127, 181, 0.42));
+  }
+  .ed-poly::after {
+    background: conic-gradient(from 45deg, rgba(207,86,86,0.4), rgba(79,150,116,0.4), rgba(132,98,168,0.4), rgba(207,86,86,0.4));
+  }
+
+  /* Bottom Tactical Control Bar */
+  #deck-control-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .hand-count-pill {
+    font-family: var(--font-pixel);
+    font-size: 8px;
+    color: var(--text-dim);
+    padding: 6px 10px;
+  }
+  #btn-uno {
+    background: #2f3847;
+    padding: 8px 16px;
+    font-size: 10px;
+  }
+  #btn-uno.uno-alert {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--coral) 0px,
+      var(--coral) 8px,
+      var(--amber) 8px,
+      var(--amber) 16px
+    );
+    color: #0a0d12;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.6);
+    animation: unoPulse 0.45s infinite alternate;
+  }
+  @keyframes unoPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+
+  /* FLOATING TOOLTIP */
+  #tooltip {
+    position: fixed;
+    z-index: 800;
+    pointer-events: none;
+    background: var(--surface-1);
+    border: 2px solid var(--amber);
+    box-shadow: 0 5px 0 var(--border-ink), 0 0 18px rgba(0,0,0,0.85);
+    border-radius: 5px;
+    padding: 8px 10px;
+    max-width: 245px;
+    display: none;
+  }
+  .tt-title {
+    font-family: var(--font-pixel);
+    font-size: 8.5px;
+    color: var(--amber);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .tt-tag {
+    display: inline-block;
+    font-family: var(--font-pixel);
+    font-size: 6.5px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--surface-2);
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .tt-desc {
+    font-family: var(--font-vt);
+    font-size: 17px;
+    line-height: 1.15;
+    color: var(--text-main);
+  }
+
+  /* FLOATING SCORE POPUPS */
+  .float-popup {
+    position: fixed;
+    z-index: 750;
+    pointer-events: none;
+    font-family: var(--font-pixel);
+    font-size: 11px;
+    text-shadow: 2px 2px 0 #0a0d12;
+    animation: floatRise 0.85s ease-out forwards;
+    white-space: nowrap;
+  }
+  @keyframes floatRise {
+    0% { opacity: 1; transform: translateY(0) scale(0.9); }
+    25% { transform: translateY(-12px) scale(1.12); }
+    100% { opacity: 0; transform: translateY(-44px) scale(1); }
+  }
+
+  /* MODALS & OVERLAYS */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: rgba(10, 13, 18, 0.84);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-panel {
+    max-width: 760px;
+    width: 100%;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    color: var(--amber);
+    text-align: center;
+    text-shadow: 2px 2px 0 var(--border-ink);
+  }
+
+  /* Title Overlay */
+  #menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: rgba(12, 15, 20, 0.65);
+  }
+  .title-card-box {
+    padding: 26px 34px;
+    text-align: center;
+    background: var(--surface-1);
+    border: 3px solid var(--amber);
+    border-radius: 8px;
+    box-shadow: 0 8px 0 var(--border-ink), 0 0 36px rgba(0, 0, 0, 0.8);
+  }
+  .title-main {
+    font-family: var(--font-pixel);
+    font-size: 26px;
+    color: var(--coral);
+    text-shadow: 3px 3px 0 var(--border-ink);
+    line-height: 1.3;
+  }
+  .title-sub {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    color: var(--amber);
+    margin-top: 8px;
+    letter-spacing: 2px;
+  }
+
+  .mode-selector-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 560px;
+    width: 100%;
+  }
+  .mode-card {
+    background: var(--surface-1);
+    border: 3px solid var(--border-trim);
+    border-radius: 7px;
+    padding: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    box-shadow: 0 5px 0 var(--border-ink);
+  }
+  .mode-card:hover {
+    transform: translateY(-2px);
+    background: var(--surface-2);
+  }
+  .mode-card.active-mode {
+    border-color: var(--amber);
+    background: #202836;
+    box-shadow: 0 0 16px rgba(217, 155, 56, 0.35), 0 5px 0 var(--border-ink);
+  }
+  .mode-card-title {
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    margin-bottom: 6px;
+  }
+  .mode-card-desc {
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--text-dim);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .grid-shop {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 10px;
+  }
+  .stage-card {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    opacity: 0.55;
+  }
+  .stage-card.active {
+    opacity: 1;
+    border-color: var(--amber);
+  }
+  .stage-card.cleared {
+    opacity: 0.8;
+    border-color: var(--sage);
+  }
+
+  .wild-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .wild-btn {
+    height: 68px;
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #0a0d12;
+    border: 3px solid var(--border-ink);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .wild-btn:hover { filter: brightness(1.12); }
+/* ============================================================================
+   MOBILE & TABLET RESPONSIVE OPTIMIZATIONS
+   ============================================================================ */
+@media (max-width: 960px) {
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    height: auto;
+    min-height: 100dvh;
+    touch-action: manipulation;
+  }
+  #workstation {
+    height: auto !important;
+    min-height: 100dvh;
+    grid-template-rows: auto auto auto !important;
+    padding: 6px !important;
+    gap: 6px !important;
+  }
+  #command-header {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    height: auto !important;
+  }
+  .hdr-left, .hdr-center, .hdr-right {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #arena-grid, .arena-grid, #workstation > main {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  #left-rack, #right-rack {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    max-height: none !important;
+  }
+  .modal-box {
+    width: 94vw !important;
+    max-width: 94vw !important;
+    max-height: 90dvh !important;
+    overflow-y: auto !important;
+    padding: 14px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  #menu-overlay {
+    padding: 16px 12px !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+  }
+  .title-main { font-size: 28px !important; }
+  .mode-selector-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  #player-hand-fan {
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    padding: 14px 12px 10px !important;
+    gap: 6px !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  #player-hand-fan .uno-card {
+    flex: 0 0 auto !important;
+    margin-left: 0 !important;
+    scroll-snap-align: center;
+  }
+  .footer-controls, #player-controls {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    justify-content: center !important;
+  }
+  .tac-btn {
+    min-height: 40px;
+    padding: 8px 12px !important;
+    font-size: 10px !important;
+  }
+  #p2p-join-input {
+    min-width: 0;
+  }
+}
+/* MOBILE LANDSCAPE FIT (average phone CSS viewport: ~800x360 to 932x430) */
+@media (max-height: 540px) and (orientation: landscape) {
+  body, #workstation {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  #workstation {
+    padding: 4px !important;
+    gap: 4px !important;
+    grid-template-rows: auto 1fr auto !important;
+  }
+  #command-header {
+    padding: 4px 8px !important;
+    min-height: 32px !important;
+    font-size: 9.5px !important;
+  }
+  #left-rack, #right-rack {
+    display: none !important;
+  }
+  #arena-grid, .arena-grid, #workstation > main {
+    grid-template-columns: 1fr !important;
+  }
+  .uno-card {
+    width: 48px !important;
+    height: 70px !important;
+  }
+  #player-hand-fan {
+    padding: 4px 8px !important;
+  }
+  .tac-btn {
+    padding: 4px 8px !important;
+    font-size: 9px !important;
+    min-height: 26px !important;
+  }
+}
+
+/* LANDSCAPE LOCK FOR PORTRAIT PHONES */
+#landscape-lock {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #0d1015;
+  color: var(--text);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  gap: 12px;
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  #landscape-lock { display: flex !important; }
+}
+/* Casual UNO tweaks */
+#ante-pips { display: none; }
+body.online-mode #left-joker-dock,
+body.online-mode #right-telemetry-dock,
+body.pass-mode #left-joker-dock,
+body.pass-mode #right-telemetry-dock { display: none; }
+body.online-mode #middle-arena,
+body.pass-mode #middle-arena { grid-template-columns: 1fr; }
+body.online-mode #hdr-money,
+body.pass-mode #hdr-money { display: none; }
+</style>
+<script src="./peerjs.min.js"></script>
+<script>
+  // Fallback: kalau index.html dipakai sendirian tanpa folder proyek, muat PeerJS dari CDN.
+  if (typeof Peer === 'undefined') {
+    document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');
+  }
+</script>
+</head>
+<body>
+<div id="landscape-lock">
+  <div style="font-size:36px;">📱↻</div>
+  <div style="font-size:16px; font-weight:800; color:var(--amber); letter-spacing:2px;">PUTAR KE LANDSCAPE</div>
+  <div style="font-size:13px; color:var(--text-dim); max-width:280px;">Game ini dirancang untuk layar Landscape agar semua kartu dan tombol terlihat jelas.</div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="fx-canvas"></canvas>
+<div id="crt-overlay" class="hidden"></div>
+
+<!-- TOOLTIP -->
+<div id="tooltip">
+  <div class="tt-title" id="tt-title"></div>
+  <div class="tt-tag" id="tt-tag"></div>
+  <div class="tt-desc" id="tt-desc"></div>
+</div>
+
+<!-- MAIN MENU OVERLAY -->
+<div id="menu-overlay">
+  <div class="title-card-box" style="position:relative; padding:24px 32px; border:1px solid rgba(217,155,56,0.4); border-radius:10px; background:rgba(14,17,22,0.96); box-shadow:0 14px 40px rgba(0,0,0,0.7);">
+    <div class="title-main">UNO EXTREME</div>
+    <div class="title-sub" style="letter-spacing:6px;">JOKER PROTOCOL</div>
+    <div style="margin-top: 12px; font-size: 14px; color: var(--text-dim); max-width: 460px; line-height:1.5;">
+      Main UNO santai lawan bot, 2 pemain di satu perangkat, atau 1v1 online sama teman lewat browser. Habiskan kartu duluan untuk menang!
+    </div>
+  </div>
+
+  <div class="mode-selector-grid">
+    <div class="mode-card active-mode" id="pick-mode-extreme">
+      <div class="mode-card-title" style="color:var(--coral);">EXTREME</div>
+      <div class="mode-card-desc">
+        Angka 1-9, Discard All (buang semua sewarna), Hit 2, Wild Hit 4, Wild All Hit, dan Launcher Extreme (keluar 0-5 kartu acak).
+      </div>
+    </div>
+    <div class="mode-card" id="pick-mode-classic">
+      <div class="mode-card-title" style="color:#7ab8f5;">CLASSIC UNO</div>
+      <div class="mode-card-desc">
+        Aturan resmi UNO: 108 kartu (0-9, Skip, Reverse, +2, Wild, Wild +4), kartu awal spesial, challenge Wild +4, Draw-to-Play, dan UNO callout.
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+    <button class="tac-btn btn-slate" id="btn-toggle-seats" style="font-size:9.5px; padding:10px 14px;">TABLE: 3-PLAYER BOTS</button>
+    <button class="tac-btn btn-slate" id="btn-toggle-stack" style="font-size:9.5px; padding:10px 14px;">STACK +2/+4 (HOUSE RULE): ON</button>
+  </div>
+
+  <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+    <button class="tac-btn btn-amber" id="btn-start-run" style="font-size:12px; padding:13px 24px;">MULAI MAIN</button>
+    <button class="tac-btn btn-cobalt" id="btn-open-online" style="font-size:12px; padding:13px 20px;">ONLINE MABAR (1v1)</button>
+    <button class="tac-btn btn-slate" id="btn-open-rules" style="font-size:11px; padding:13px 18px;">CARA MAIN</button>
+  </div>
+</div>
+
+<!-- MAIN WORKSTATION -->
+<div id="workstation">
+  <!-- 1. TOP COMMAND HEADER BAR -->
+  <header class="chassis-panel" id="command-header">
+    <div class="hdr-left">
+      <div class="ante-block">
+        <div class="ante-label-row">
+          <span id="hdr-ante-text">ROUND 1</span>
+          <span style="color:var(--text-dim);" id="hdr-round-text">VS BOTS</span>
+        </div>
+        <div class="ante-pips" id="ante-pips"></div>
+      </div>
+      <div class="mode-badge" id="hdr-mode-badge">EXTREME</div>
+      <div class="stage-pill" id="hdr-stage-pill" title="Habiskan semua kartu duluan untuk menang!">WIN: 0 CARDS</div>
+    </div>
+
+    <div class="hdr-center">
+      <div class="recess-bay led-counter-box">
+        <span class="led-lbl">KARTU</span>
+        <span class="led-num" style="color:#7ab8f5;" id="hdr-turns">7</span>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-text-row">
+          <span style="color:var(--sage);" id="hdr-score-now">SCORE: 0</span>
+          <span style="color:var(--amber);" id="hdr-score-target">UNO METER</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="hdr-progress-fill"></div>
+          <div class="progress-ticks"></div>
+        </div>
+      </div>
+
+      <div class="recess-bay led-counter-box">
+        <span class="led-lbl" id="hdr-stat2-lbl">JAMS</span>
+        <span class="led-num" style="color:var(--sage);" id="hdr-jams">0</span>
+      </div>
+    </div>
+
+    <div class="hdr-right">
+      <div class="recess-bay wallet-readout" id="hdr-money">$4</div>
+      <button class="tac-btn btn-cobalt" id="btn-deck-info">DECK / INFO</button>
+      <button class="tac-btn btn-slate" id="btn-settings">SETTINGS</button>
+    </div>
+  </header>
+
+  <!-- 2. MIDDLE 3-COLUMN ARENA -->
+  <div id="middle-arena">
+    <!-- LEFT DOCK: ACTIVE JOKERS RACK -->
+    <aside class="chassis-panel" id="left-joker-dock">
+      <div class="dock-header">
+        <span>ACTIVE JOKERS</span>
+        <span id="joker-cap-label">0/5</span>
+      </div>
+      <div id="joker-rack-list"></div>
+      <div style="font-size:14px; color:var(--text-dim); text-align:center;">Click cartridge to shift down</div>
+    </aside>
+
+    <!-- CENTER ARENA: THE TABLE -->
+    <section id="center-table">
+      <!-- Rival Pods Row + Table Direction -->
+      <div id="rival-arena-row">
+        <div class="rival-pod" id="rival-pod-1">
+          <canvas class="rival-avatar" id="rival-avatar-1" width="16" height="16"></canvas>
+          <div class="rival-info">
+            <div class="rival-name-row">
+              <span style="color:var(--text-main);" id="opp1-name">UNIT-07</span>
+              <span style="color:var(--amber);" id="opp1-count-label">7</span>
+            </div>
+            <div style="font-family:var(--font-pixel); font-size:6px; color:var(--text-dim);" id="opp1-state-label">STANDBY</div>
+          </div>
+          <div class="rival-fan" id="rival-fan-1"></div>
+        </div>
+
+        <div class="direction-pill" id="table-dir-pill" title="Turn Rotation Direction">DIR: CW ↻</div>
+        <div class="stack-badge" id="stack-counter-pill">STACK: +0</div>
+
+        <div class="rival-pod" id="rival-pod-2">
+          <canvas class="rival-avatar" id="rival-avatar-2" width="16" height="16"></canvas>
+          <div class="rival-info">
+            <div class="rival-name-row">
+              <span style="color:var(--text-main);" id="opp2-name">UNIT-09</span>
+              <span style="color:var(--amber);" id="opp2-count-label">7</span>
+            </div>
+            <div style="font-family:var(--font-pixel); font-size:6px; color:var(--text-dim);" id="opp2-state-label">STANDBY</div>
+          </div>
+          <div class="rival-fan" id="rival-fan-2"></div>
+        </div>
+      </div>
+
+      <!-- Industrial Launcher Module / Classic Draw Deck + Discard Pile -->
+      <div id="table-machines-row">
+        <div id="launcher-unit" title="Fire Extreme Launcher">
+          <div class="hazard-strip"></div>
+          <div class="launcher-body">
+            <div class="launcher-title-row">
+              <span>EXTREME LAUNCHER</span>
+              <span id="reserve-count-label">DECK: 64</span>
+            </div>
+            <div class="launcher-telemetry-row">
+              <canvas id="pressure-gauge-canvas" width="20" height="20"></canvas>
+              <div class="led-array-wrap">
+                <div style="font-family:var(--font-pixel); font-size:6px; color:var(--text-dim);">CHARGE CAPACITOR</div>
+                <div class="led-bank" id="launcher-led-bank">
+                  <div class="led-cell"></div>
+                  <div class="led-cell"></div>
+                  <div class="led-cell"></div>
+                  <div class="led-cell"></div>
+                  <div class="led-cell"></div>
+                  <div class="led-cell"></div>
+                </div>
+              </div>
+            </div>
+            <div class="ejector-slot"></div>
+            <div class="launcher-fire-plate" id="launcher-plate-text">FIRE LAUNCHER</div>
+          </div>
+          <div class="hazard-strip bottom"></div>
+        </div>
+
+        <div id="classic-deck-unit" title="Draw Card from Classic Deck">
+          <div class="launcher-title-row">
+            <span style="color:#7ab8f5;">CLASSIC DECK</span>
+            <span id="classic-count-label">DECK: 108</span>
+          </div>
+          <div class="classic-deck-stack">
+            <div class="classic-deck-oval">UNO</div>
+          </div>
+          <div class="classic-draw-plate" id="classic-plate-text">DRAW 1 CARD</div>
+        </div>
+
+        <div id="discard-station">
+          <div id="discard-ring">
+            <div class="discard-underlay"></div>
+            <div id="discard-top-slot"></div>
+          </div>
+          <div id="active-color-tag">COLOR: RED</div>
+        </div>
+      </div>
+
+      <!-- Tactical Feed Strip -->
+      <div class="recess-bay" id="status-feed">Match the active color or value, or fire the Extreme Launcher.</div>
+    </section>
+
+    <!-- RIGHT DOCK: MOD CARDS + SCORE FORMULA REACTOR -->
+    <aside class="chassis-panel" id="right-telemetry-dock">
+      <div class="dock-header">
+        <span>MOD CARTRIDGES</span>
+        <span id="mod-cap-label">0/2</span>
+      </div>
+      <div class="mod-rack-grid" id="mod-rack-grid"></div>
+
+      <div class="recess-bay" id="score-reactor">
+        <div class="reactor-label">SCORE FORMULA REACTOR</div>
+        <div id="play-eval-tag">AWAITING INPUT</div>
+        <div class="nixie-equation">
+          <div class="nixie-box nixie-chips" id="nixie-chips">0</div>
+          <div class="nixie-x">X</div>
+          <div class="nixie-box nixie-mult" id="nixie-mult">0</div>
+        </div>
+        <div class="boss-rule-readout" id="boss-rule-box">
+          <strong style="color:var(--amber);">Cara menang:</strong> habiskan semua kartu di tanganmu duluan!
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 3. BOTTOM PLAYER DECK CONSOLE -->
+  <footer id="bottom-console">
+    <div id="player-hand-fan"></div>
+    <div id="deck-control-bar">
+      <div class="recess-bay hand-count-pill" id="hand-count-pill">P1 HAND: 7</div>
+      <button class="tac-btn btn-slate" id="btn-sort-color">SORT COLOR</button>
+      <button class="tac-btn btn-slate" id="btn-sort-value">SORT VALUE</button>
+      <button class="tac-btn btn-cobalt" id="btn-play-card" disabled>PLAY CARD</button>
+      <button class="tac-btn btn-amber" id="btn-play-drawn" style="display:none;">PLAY DRAWN</button>
+      <button class="tac-btn btn-slate" id="btn-pass-drawn" style="display:none;">KEEP &amp; PASS</button>
+      <button class="tac-btn btn-coral" id="btn-fire-launcher">FIRE LAUNCHER</button>
+      <button class="tac-btn" id="btn-uno">UNO!</button>
+      <div id="p2p-emote-bar" style="display:none; gap:4px; align-items:center;">
+        <button class="tac-btn btn-slate p2p-emote-btn" data-emote="👍 NICE!" style="padding:6px 8px; font-size:10px;">👍</button>
+        <button class="tac-btn btn-slate p2p-emote-btn" data-emote="🔥 GAS!" style="padding:6px 8px; font-size:10px;">🔥</button>
+        <button class="tac-btn btn-slate p2p-emote-btn" data-emote="😱 WADUH!" style="padding:6px 8px; font-size:10px;">😱</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- MODAL: WILD COLOR SELECTOR -->
+<div class="modal-backdrop" id="modal-wild">
+  <div class="chassis-panel modal-panel" style="max-width:400px;">
+    <div class="modal-title" id="modal-wild-title">SET ACTIVE COLOR</div>
+    <div class="wild-grid">
+      <button class="wild-btn" style="background:var(--uno-red);" data-color="RED">RED</button>
+      <button class="wild-btn" style="background:var(--uno-blue);" data-color="BLUE">BLUE</button>
+      <button class="wild-btn" style="background:var(--uno-green);" data-color="GREEN">GREEN</button>
+      <button class="wild-btn" style="background:var(--uno-yellow); color:#111; text-shadow:none;" data-color="YELLOW">YELLOW</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ROUND CLEAR PAYOUT -->
+<div class="modal-backdrop" id="modal-round-clear">
+  <div class="chassis-panel modal-panel" style="max-width:460px;">
+    <div class="modal-title" style="color:var(--sage);">RONDE MENANG! 🎉</div>
+    <div class="recess-bay" style="padding:12px; display:flex; flex-direction:column; gap:8px; font-size:20px;" id="rc-details"></div>
+    <button class="tac-btn btn-amber" id="btn-to-shop" style="font-size:11px; padding:11px;">LANJUT KE TOKO ARMORY</button>
+  </div>
+</div>
+
+<!-- MODAL: ARMORY SHOP -->
+<div class="modal-backdrop" id="modal-shop">
+  <div class="chassis-panel modal-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="modal-title">TOKO ARMORY</div>
+      <div style="font-family:var(--font-pixel); font-size:12px; color:var(--amber);" id="shop-wallet">$0</div>
+    </div>
+    <div style="font-size:16px; color:var(--text-dim);">Beli Joker, Mod, atau Booster Pack pakai uang hadiah ronde. Semua opsional — bisa langsung lanjut ronde berikutnya.</div>
+    <div class="grid-shop" id="shop-grid"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px;">
+      <button class="tac-btn btn-cobalt" id="btn-reroll">REROLL ($5)</button>
+      <button class="tac-btn btn-sage" id="btn-next-stage">RONDE BERIKUTNYA</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BOOSTER PACK -->
+<div class="modal-backdrop" id="modal-booster">
+  <div class="chassis-panel modal-panel" style="max-width:520px;">
+    <div class="modal-title">BOOSTER PACK: SELECT 1</div>
+    <div class="grid-3" id="booster-grid"></div>
+    <button class="tac-btn btn-slate" id="btn-skip-pack">SKIP PACK</button>
+  </div>
+</div>
+
+<!-- MODAL: DECK INFO & CARA MAIN -->
+<div class="modal-backdrop" id="modal-info">
+  <div class="chassis-panel modal-panel">
+    <div class="modal-title" id="info-title">TACTICAL INTEL</div>
+    <div id="info-content" style="display:flex; flex-direction:column; gap:10px; font-size:18px;"></div>
+    <button class="tac-btn btn-slate" id="btn-close-info">CLOSE</button>
+  </div>
+</div>
+
+<!-- MODAL: WILD +4 CHALLENGE -->
+<div class="modal-backdrop" id="modal-challenge">
+  <div class="chassis-panel modal-panel" style="max-width:440px; text-align:center;">
+    <div class="modal-title" style="color:var(--coral);" id="challenge-title">WILD +4 DIMAINKAN!</div>
+    <div id="challenge-desc" style="font-size:19px; line-height:1.25;">
+      Lawan main Wild +4! Challenge kalau kamu yakin dia masih punya kartu warna sebelumnya. Kalau salah, kamu kena +6.
+    </div>
+    <div style="display:flex; justify-content:center; gap:12px;">
+      <button class="tac-btn btn-coral" id="btn-do-challenge" style="font-size:10px; padding:11px 16px;">CHALLENGE (TUDUH BLUFF)</button>
+      <button class="tac-btn btn-slate" id="btn-accept-draw" style="font-size:10px; padding:11px 16px;">TERIMA +4</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: 2P PASS & PLAY PRIVACY SCREEN -->
+<!-- MODAL: ONLINE MABAAR (P2P) LOBBY -->
+<div class="modal-backdrop" id="modal-online-lobby">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header">
+      <div class="modal-title" style="color:#7ab8f5;">ONLINE MABAR (1V1 P2P)</div>
+      <div class="modal-sub">Host buat room lalu bagikan kodenya ke teman, atau masukkan kode room untuk gabung. Langsung jalan di GitHub Pages (HTTPS), tanpa server sendiri.</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px; margin-top:10px;">
+      <div style="padding:12px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.25);">
+        <div style="font-size:11px; font-weight:700; color:var(--amber); margin-bottom:8px;">OPSI 1: HOST (PLAYER 1)</div>
+        <button class="tac-btn btn-amber" id="btn-p2p-create" style="width:100%; padding:10px;">CREATE ROOM</button>
+        <div id="p2p-host-panel" style="display:none; margin-top:10px; text-align:center;">
+          <div style="font-size:10px; color:var(--text-dim);">KODE ROOM ANDA:</div>
+          <div style="display:flex; gap:8px; justify-content:center; align-items:center; margin-top:6px;">
+            <span id="p2p-room-code" style="font-family:monospace; font-size:20px; font-weight:900; letter-spacing:2px; color:#fff; background:rgba(255,255,255,0.08); padding:6px 14px; border-radius:4px; border:1px solid var(--amber);">UNO-0000</span>
+            <button class="tac-btn btn-slate" id="btn-p2p-copy" style="padding:8px 12px; font-size:10px;">COPY</button>
+          </div>
+          <div id="p2p-host-status" style="font-size:11px; color:var(--text-dim); margin-top:8px;">Menunggu Player 2 bergabung...</div>
+        </div>
+      </div>
+
+      <div style="padding:12px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.25);">
+        <div style="font-size:11px; font-weight:700; color:#7ab8f5; margin-bottom:8px;">OPSI 2: JOIN (PLAYER 2)</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="p2p-join-input" placeholder="Masukkan kode (misal: UNO-4821)" style="flex:1; padding:9px 12px; background:#0d1117; border:1px solid var(--border); color:#fff; border-radius:4px; font-family:monospace; text-transform:uppercase; font-size:12px;">
+          <button class="tac-btn btn-cobalt" id="btn-p2p-join" style="padding:9px 16px;">JOIN ROOM</button>
+        </div>
+        <div id="p2p-join-status" style="font-size:11px; color:var(--text-dim); margin-top:8px;"></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+      <button class="tac-btn btn-slate" id="btn-p2p-cancel">BATAL / KEMBALI</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-passplay">
+  <div class="chassis-panel modal-panel" style="max-width:420px; text-align:center;">
+    <div class="modal-title" style="color:var(--amber);" id="pp-title">PLAYER 2 TURN</div>
+    <div style="font-size:19px; color:var(--text-dim);">Pass the device so hands stay hidden.</div>
+    <button class="tac-btn btn-sage" id="btn-pp-ready" style="font-size:11px; padding:12px 20px;">REVEAL MY HAND</button>
+  </div>
+</div>
+
+<!-- MODAL: SETTINGS -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="chassis-panel modal-panel" style="max-width:420px;">
+    <div class="modal-title">SYSTEM SETTINGS</div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="padding:10px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.22);">
+        <div style="font-size:10px; letter-spacing:1.5px; color:var(--text-dim); font-weight:700; margin-bottom:8px;">TAMPILAN &amp; AUDIO</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="tac-btn btn-cobalt" id="set-crt">CRT SCANLINES: OFF</button>
+          <button class="tac-btn btn-slate" id="set-shake">SCREEN SHAKE: OFF</button>
+          <button class="tac-btn btn-sage" id="set-audio">WEB AUDIO SFX: ON</button>
+          <button class="tac-btn btn-amber" id="set-speed">ANIMATION SPEED: 1X</button>
+          <button class="tac-btn btn-cobalt" id="set-fullscreen" style="grid-column: span 2;">FULLSCREEN: OFF</button>
+        </div>
+      </div>
+      <div style="padding:10px; border:1px solid var(--border); border-radius:6px; background:rgba(0,0,0,0.22); display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:10px; letter-spacing:1.5px; color:var(--text-dim); font-weight:700;">ATURAN &amp; SESI</div>
+        <button class="tac-btn btn-violet" id="set-stack">STACK +2/+4 HOUSE RULE: ON</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="tac-btn btn-coral" id="set-restart">ABORT &amp; NEW RUN</button>
+          <button class="tac-btn btn-slate" id="set-home">KEMBALI KE MENU UTAMA</button>
+        </div>
+      </div>
+      <button class="tac-btn btn-amber" id="set-close" style="width:100%;">RETURN TO TABLE</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GAME OVER / VICTORY -->
+<div class="modal-backdrop" id="modal-end">
+  <div class="chassis-panel modal-panel" style="max-width:450px; text-align:center;">
+    <div class="modal-title" id="end-title" style="font-size:16px;">GAME OVER</div>
+    <div id="end-body" style="font-size:20px; line-height:1.3;"></div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="tac-btn btn-amber" id="btn-new-run-end" style="font-size:11px; padding:11px;">MAIN LAGI</button>
+      <button class="tac-btn btn-slate" id="btn-end-menu" style="font-size:11px; padding:11px;">MENU UTAMA</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. AUDIO ENGINE (Procedural Web Audio Retro Synthesizer)
+   ============================================================================ */
+class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.pitchStep = 0;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
+  resetPitch() {
+    this.pitchStep = 0;
+  }
+
+  tone(freq, type = 'square', dur = 0.08, vol = 0.11, endFreq = null) {
+    if (this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  hoverTick() { this.tone(580, 'triangle', 0.025, 0.045); }
+  cardSlap() { this.tone(185, 'square', 0.07, 0.13, 72); }
+
+  chipDing() {
+    const f = 330 * Math.pow(1.07, Math.min(this.pitchStep, 18));
+    this.pitchStep++;
+    this.tone(f, 'triangle', 0.1, 0.14, f * 1.1);
+  }
+
+  multDing() {
+    const f = 440 * Math.pow(1.075, Math.min(this.pitchStep, 18));
+    this.pitchStep++;
+    this.tone(f, 'sawtooth', 0.12, 0.11, f * 1.18);
+  }
+
+  launcherWhirr(step) { this.tone(200 + step * 70, 'sawtooth', 0.065, 0.09); }
+  launcherJam() {
+    this.tone(140, 'triangle', 0.15, 0.14, 85);
+    setTimeout(() => this.tone(510, 'sine', 0.13, 0.11), 85);
+  }
+  launcherFire() { this.tone(540, 'square', 0.055, 0.14, 155); }
+
+  cashChing() {
+    this.tone(587.33, 'square', 0.08, 0.11);
+    setTimeout(() => this.tone(880, 'square', 0.16, 0.13), 75);
+  }
+
+  unoBeep() {
+    this.tone(784, 'square', 0.09, 0.14);
+    setTimeout(() => this.tone(1046.5, 'square', 0.18, 0.15), 95);
+  }
+}
+
+/* ============================================================================
+   2. PIXEL RENDERER, OSCILLOSCOPE SHADER & 60FPS FX PARTICLE / FLYING CARD ENGINE
+   ============================================================================ */
+class PixelRenderer {
+  constructor() {
+    this.bgCanvas = document.getElementById('bg-canvas');
+    this.bgCtx = this.bgCanvas.getContext('2d');
+    this.fxCanvas = document.getElementById('fx-canvas');
+    this.fxCtx = this.fxCanvas.getContext('2d');
+
+    this.mood = { base: [19, 23, 30], line: [45, 76, 84], pulse: [79, 150, 116] };
+    this.time = 0;
+
+    // 60fps FX systems
+    this.particles = [];
+    this.flyingCards = [];
+    this.rings = [];
+    this.shakeTime = 0;
+    this.shakeMag = 0;
+
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  setMoodForStage(type) {
+    if (type === 'BOSS') {
+      this.mood = { base: [26, 17, 21], line: [82, 42, 48], pulse: [207, 86, 86] };
+    } else if (type === 'BIG') {
+      this.mood = { base: [23, 21, 17], line: [78, 63, 39], pulse: [217, 155, 56] };
+    } else {
+      this.mood = { base: [19, 23, 30], line: [45, 76, 84], pulse: [79, 150, 116] };
+    }
+  }
+
+  resize() {
+    this.bgCanvas.width = 256;
+    this.bgCanvas.height = 144;
+    this.fxCanvas.width = window.innerWidth;
+    this.fxCanvas.height = window.innerHeight;
+  }
+
+  triggerShake(mag = 6, dur = 0.22) {
+    if (!game.shakeEnabled) {
+      this.shakeMag = 0;
+      this.shakeTime = 0;
+      return;
+    }
+    this.shakeMag = Math.max(this.shakeMag, mag);
+    this.shakeTime = Math.max(this.shakeTime, dur);
+  }
+
+  getCenterOf(selector) {
+    const el = document.querySelector(selector);
+    if (!el) return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+  }
+
+  spawnShockwave(selector, color = '#d99b38') {
+    const pt = this.getCenterOf(selector);
+    this.rings.push({ x: pt.x, y: pt.y, r: 10, maxR: 78, alpha: 0.9, color });
+  }
+
+  spawnBurstParticles(selector, color = '#d99b38', count = 14) {
+    const pt = this.getCenterOf(selector);
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 70 + Math.random() * 165;
+      this.particles.push({
+        x: pt.x,
+        y: pt.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 35,
+        size: 4 + Math.floor(Math.random() * 4),
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.65,
+        color
+      });
+    }
+  }
+
+  spawnBeam(fromSel, toSel, color = '#d99b38') {
+    const a = this.getCenterOf(fromSel);
+    const b = this.getCenterOf(toSel);
+    for (let i = 0; i < 12; i++) {
+      const t = i / 11;
+      this.particles.push({
+        x: a.x + (b.x - a.x) * t + (Math.random() - 0.5) * 14,
+        y: a.y + (b.y - a.y) * t + (Math.random() - 0.5) * 14,
+        vx: (b.x - a.x) * 0.45,
+        vy: (b.y - a.y) * 0.45,
+        size: 5,
+        life: 0.26 + t * 0.14,
+        maxLife: 0.4,
+        color
+      });
+    }
+  }
+
+  spawnFlyingCard(card, fromSel, toSel, faceUp = true, dur = 0.28) {
+    const a = this.getCenterOf(fromSel);
+    const b = this.getCenterOf(toSel);
+    const sprite = faceUp && card ? this.renderCardCanvas(card) : this.renderCardBackCanvas();
+    this.flyingCards.push({
+      sprite,
+      sx: a.x,
+      sy: a.y,
+      ex: b.x,
+      ey: b.y,
+      arc: -48 - Math.random() * 26,
+      spin: (Math.random() - 0.5) * 0.85,
+      t: 0,
+      dur
+    });
+  }
+
+  renderCardBackCanvas() {
+    const c = document.createElement('canvas');
+    c.width = 44;
+    c.height = 62;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#18202c';
+    ctx.fillRect(0, 0, 44, 62);
+    ctx.strokeStyle = '#efe9dc';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(2, 2, 40, 58);
+    ctx.fillStyle = '#c94a4a';
+    ctx.fillRect(10, 21, 24, 20);
+    ctx.fillStyle = '#d99b38';
+    ctx.font = 'bold 7px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('UNO', 22, 34);
+    return c;
+  }
+
+  renderFX(dt) {
+    const ctx = this.fxCtx;
+    ctx.clearRect(0, 0, this.fxCanvas.width, this.fxCanvas.height);
+    ctx.imageSmoothingEnabled = false;
+
+    // Micro screen-shake on workstation
+    const ws = document.getElementById('workstation');
+    if (this.shakeTime > 0) {
+      this.shakeTime -= dt;
+      const sx = Math.round((Math.random() - 0.5) * 2 * this.shakeMag);
+      const sy = Math.round((Math.random() - 0.5) * 2 * this.shakeMag);
+      ws.style.transform = `translate(${sx}px, ${sy}px)`;
+      if (this.shakeTime <= 0) {
+        this.shakeMag = 0;
+        ws.style.transform = '';
+      }
+    }
+
+    // Shockwave rings
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const rg = this.rings[i];
+      rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 11);
+      rg.alpha -= dt * 2.4;
+      if (rg.alpha <= 0) {
+        this.rings.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.strokeStyle = rg.color;
+      ctx.globalAlpha = Math.max(0, rg.alpha);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Sparks & particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 240 * dt;
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.min(1, p.life / (p.maxLife * 0.5));
+      ctx.fillRect(Math.round(p.x - p.size * 0.5), Math.round(p.y - p.size * 0.5), p.size, p.size);
+      ctx.restore();
+    }
+
+    // Parabolic flying cards
+    for (let i = this.flyingCards.length - 1; i >= 0; i--) {
+      const fc = this.flyingCards[i];
+      fc.t += dt / fc.dur;
+      if (fc.t >= 1) {
+        this.flyingCards.splice(i, 1);
+        continue;
+      }
+      const p = fc.t;
+      const ease = 1 - Math.pow(1 - p, 2);
+      const x = fc.sx + (fc.ex - fc.sx) * ease;
+      const y = fc.sy + (fc.ey - fc.sy) * ease + Math.sin(p * Math.PI) * fc.arc;
+      const rot = fc.spin * (1 - p);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.drawImage(fc.sprite, -38, -54, 76, 108);
+      ctx.restore();
+    }
+  }
+
+  renderBackground(dt) {
+    this.time += dt * 0.7;
+    const w = this.bgCanvas.width;
+    const h = this.bgCanvas.height;
+    const ctx = this.bgCtx;
+    const [br, bg, bb] = this.mood.base;
+    const [lr, lg, lb] = this.mood.line;
+    const [pr, pg, pb] = this.mood.pulse;
+
+    ctx.fillStyle = `rgb(${br},${bg},${bb})`;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle tactical pixel grid
+    ctx.fillStyle = `rgba(${lr},${lg},${lb},0.28)`;
+    const offset = Math.floor(this.time * 8) % 16;
+    for (let x = offset; x < w; x += 16) ctx.fillRect(x, 0, 1, h);
+    for (let y = offset; y < h; y += 16) ctx.fillRect(0, y, w, 1);
+
+    // Dual retro oscilloscope waves
+    ctx.fillStyle = `rgba(${pr},${pg},${pb},0.34)`;
+    for (let x = 0; x < w; x += 2) {
+      const y1 = Math.floor(h * 0.35 + Math.sin(x * 0.045 + this.time * 1.6) * 14 + Math.cos(x * 0.02 - this.time) * 6);
+      const y2 = Math.floor(h * 0.68 + Math.cos(x * 0.038 - this.time * 1.3) * 12);
+      ctx.fillRect(x, y1, 2, 2);
+      ctx.fillRect(x, y2, 2, 1);
+    }
+
+    // Drifting pixel data dust
+    ctx.fillStyle = `rgba(${pr},${pg},${pb},0.42)`;
+    for (let i = 0; i < 18; i++) {
+      const px = Math.floor((i * 37 + this.time * (10 + (i % 4) * 4)) % w);
+      const py = Math.floor((i * 23 + Math.sin(this.time + i) * 12 + h) % h);
+      ctx.fillRect(px, py, 2, 2);
+    }
+  }
+
+  drawJokerSprite(canvas, joker) {
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 16, 16);
+    ctx.fillStyle = '#12161d';
+    ctx.fillRect(0, 0, 16, 16);
+
+    let hash = 0;
+    for (let i = 0; i < joker.id.length; i++) hash = (hash * 31 + joker.id.charCodeAt(i)) | 0;
+
+    const c1 = joker.c1 || '#d99b38';
+    const c2 = joker.c2 || '#4a7fb5';
+
+    for (let y = 2; y < 14; y++) {
+      for (let x = 2; x < 8; x++) {
+        const bit = (hash >> ((y * 3 + x) % 24)) & 1;
+        if (y < 6) {
+          if ((x === 3 && y >= 2) || (x === 5 && y >= 3) || bit) {
+            ctx.fillStyle = (x + y) % 2 === 0 ? c1 : c2;
+            ctx.fillRect(x, y, 1, 1);
+            ctx.fillRect(15 - x, y, 1, 1);
+          }
+        } else if (y < 11) {
+          if (x >= 4) {
+            ctx.fillStyle = '#efe9dc';
+            ctx.fillRect(x, y, 1, 1);
+            ctx.fillRect(15 - x, y, 1, 1);
+          }
+          if (y === 8 && x === 5) {
+            ctx.fillStyle = '#10141a';
+            ctx.fillRect(x, y, 1, 1);
+            ctx.fillRect(15 - x, y, 1, 1);
+          }
+        } else {
+          if (x >= 3 || bit) {
+            ctx.fillStyle = x % 2 === 0 ? c1 : c2;
+            ctx.fillRect(x, y, 1, 1);
+            ctx.fillRect(15 - x, y, 1, 1);
+          }
+        }
+      }
+    }
+  }
+
+  drawRivalAvatar(canvas, accent = '#4a7fb5') {
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#10141a';
+    ctx.fillRect(0, 0, 16, 16);
+    ctx.fillStyle = accent;
+    ctx.fillRect(3, 3, 10, 10);
+    ctx.fillStyle = '#13171e';
+    ctx.fillRect(4, 6, 8, 3);
+    ctx.fillStyle = '#cf5656';
+    ctx.fillRect(5, 7, 2, 1);
+    ctx.fillRect(9, 7, 2, 1);
+    ctx.fillStyle = '#d99b38';
+    ctx.fillRect(6, 11, 4, 1);
+  }
+
+  drawPressureGauge(canvas, ratio = 0.35) {
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 20, 20);
+    ctx.fillStyle = '#1a2029';
+    ctx.fillRect(2, 2, 16, 16);
+    ctx.strokeStyle = '#8f9bb0';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(2.5, 2.5, 15, 15);
+
+    // Dial zones
+    ctx.fillStyle = '#4f9674'; ctx.fillRect(4, 12, 3, 3);
+    ctx.fillStyle = '#d99b38'; ctx.fillRect(8, 5, 4, 3);
+    ctx.fillStyle = '#cf5656'; ctx.fillRect(13, 12, 3, 3);
+
+    // Needle
+    const angle = Math.PI * (0.85 - ratio * 0.7);
+    const nx = Math.round(10 + Math.cos(angle) * 6);
+    const ny = Math.round(13 - Math.sin(angle) * 6);
+    ctx.strokeStyle = '#efe9dc';
+    ctx.beginPath();
+    ctx.moveTo(10, 13);
+    ctx.lineTo(nx, ny);
+    ctx.stroke();
+  }
+
+  renderCardCanvas(card) {
+    const c = document.createElement('canvas');
+    c.width = 44;
+    c.height = 62;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const palette = {
+      RED: '#c94a4a',
+      BLUE: '#3f76b5',
+      GREEN: '#428f68',
+      YELLOW: '#d49b35',
+      WILD: '#232934'
+    };
+    const fill = palette[card.color] || '#232934';
+
+    // Warm cream card border & inner color field
+    ctx.fillStyle = '#efe9dc';
+    ctx.fillRect(0, 0, 44, 62);
+    ctx.fillStyle = fill;
+    ctx.fillRect(3, 3, 38, 56);
+
+    // Cream angled center emblem
+    ctx.fillStyle = '#efe9dc';
+    for (let dy = -15; dy <= 15; dy++) {
+      for (let dx = -11; dx <= 11; dx++) {
+        const rx = dx + dy * 0.3;
+        const ry = dy * 0.8;
+        if ((rx * rx) / 115 + (ry * ry) / 155 <= 1) {
+          ctx.fillRect(22 + dx, 31 + dy, 1, 1);
+        }
+      }
+    }
+
+    if (card.color === 'WILD') {
+      ctx.fillStyle = '#c94a4a'; ctx.fillRect(15, 24, 7, 7);
+      ctx.fillStyle = '#3f76b5'; ctx.fillRect(22, 24, 7, 7);
+      ctx.fillStyle = '#d49b35'; ctx.fillRect(15, 31, 7, 7);
+      ctx.fillStyle = '#428f68'; ctx.fillRect(22, 31, 7, 7);
+    }
+
+    let glyph = String(card.value);
+    if (card.type === 'SKIP') glyph = 'Ø';
+    if (card.type === 'REVERSE') glyph = '⇄';
+    if (card.type === 'DISCARD_ALL') glyph = 'ALL';
+    if (card.type === 'HIT_2' || card.type === 'DRAW_2') glyph = '+2';
+    if (card.type === 'WILD') glyph = 'W';
+    if (card.type === 'WILD_HIT_4' || card.type === 'WILD_DRAW_4') glyph = '+4';
+    if (card.type === 'WILD_ALL_HIT') glyph = 'ALL!';
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = glyph.length >= 3 ? 'bold 7.5px "Press Start 2P", monospace' : 'bold 11px "Press Start 2P", monospace';
+
+    ctx.fillStyle = '#0a0d12';
+    ctx.fillText(glyph, 23, 33);
+    ctx.fillStyle = card.color === 'WILD' ? '#d99b38' : fill;
+    ctx.fillText(glyph, 22, 32);
+
+    ctx.font = 'bold 5.5px "Press Start 2P", monospace';
+    ctx.fillStyle = '#efe9dc';
+    ctx.textAlign = 'left';
+    ctx.fillText(glyph.slice(0, 3), 5, 8.5);
+
+    return c;
+  }
+}
+
+/* ============================================================================
+   3. GAME DATA (Jokers & Mod Cards — bonus skor & hadiah di mode solo)
+   ============================================================================ */
+const COLORS = ['RED', 'BLUE', 'GREEN', 'YELLOW'];
+
+const JOKER_CATALOG = [
+  { id: 'blueprint', name: 'Blueprint', cost: 8, rarity: 'Rare', c1: '#4a7fb5', c2: '#8462a8', desc: 'Copies ability of the Joker directly below it.' },
+  { id: 'jammer', name: 'Launcher Jammer', cost: 6, rarity: 'Uncommon', c1: '#d99b38', c2: '#4f9674', desc: '50% chance Launcher jams on 0 or blocks +2/+4 draw penalties.' },
+  { id: 'pyro', name: 'Pyromaniac', cost: 5, rarity: 'Common', c1: '#cf5656', c2: '#d99b38', desc: '+15 Mult whenever a Red card is scored.' },
+  { id: 'echo', name: 'Echo Chamber', cost: 7, rarity: 'Uncommon', c1: '#8462a8', c2: '#4a7fb5', desc: 'Retriggers Action cards when scored.' },
+  { id: 'colorblind', name: 'Color Blind', cost: 7, rarity: 'Uncommon', c1: '#cf5656', c2: '#4f9674', desc: 'Wild cards count as all 4 colors simultaneously.' },
+  { id: 'glass', name: 'Glass Cannon', cost: 8, rarity: 'Rare', c1: '#efe9dc', c2: '#cf5656', desc: 'x3 Mult when holding 2 or fewer cards after play.' },
+  { id: 'cobalt_core', name: 'Cobalt Core', cost: 5, rarity: 'Common', c1: '#4a7fb5', c2: '#efe9dc', desc: '+45 Chips for every Blue card scored.' },
+  { id: 'emerald_vault', name: 'Emerald Vault', cost: 6, rarity: 'Uncommon', c1: '#4f9674', c2: '#d99b38', desc: 'Earn +$2 whenever you play a Green card.' },
+  { id: 'amber_prism', name: 'Amber Prism', cost: 5, rarity: 'Common', c1: '#d99b38', c2: '#efe9dc', desc: '+20 Chips and +12 Mult on Yellow cards.' },
+  { id: 'scrap_dealer', name: 'Scrap Dealer', cost: 6, rarity: 'Common', c1: '#8f9bb0', c2: '#d99b38', desc: 'Gains +20 permanent Chips each time Launcher or Deck deals.' },
+  { id: 'overdrive', name: 'Overdrive', cost: 7, rarity: 'Rare', c1: '#cf5656', c2: '#8462a8', desc: 'Discard All or 0 cards give x1.5 Mult bonus.' },
+  { id: 'minimalist', name: 'Minimalist', cost: 6, rarity: 'Uncommon', c1: '#4f9674', c2: '#8f9bb0', desc: '+60 Chips and +15 Mult if holding 3 or fewer cards.' },
+  { id: 'pair_engine', name: 'Pair Engine', cost: 5, rarity: 'Common', c1: '#4a7fb5', c2: '#4f9674', desc: '+40 Chips if played card matches top discard value.' },
+  { id: 'surge_cap', name: 'Surge Capacitor', cost: 5, rarity: 'Common', c1: '#d99b38', c2: '#cf5656', desc: 'Odd numbers 1, 3, 5, 7, 9 each grant +35 Chips.' },
+  { id: 'crimson_tax', name: 'Crimson Tax', cost: 5, rarity: 'Common', c1: '#cf5656', c2: '#4a7fb5', desc: 'Even numbers 0, 2, 4, 6, 8 each grant +10 Mult.' },
+  { id: 'wildfire', name: 'Wildfire', cost: 7, rarity: 'Uncommon', c1: '#d99b38', c2: '#8462a8', desc: 'Wild cards grant +80 Chips and +16 Mult.' },
+  { id: 'last_stand', name: 'Last Stand', cost: 6, rarity: 'Uncommon', c1: '#cf5656', c2: '#efe9dc', desc: 'Calling UNO grants +100 Chips and x2 Mult on that play.' },
+  { id: 'tactician', name: 'Tactician', cost: 6, rarity: 'Uncommon', c1: '#4f9674', c2: '#4a7fb5', desc: 'Earn +$4 bonus every time you win a round.' }
+];
+
+const MOD_CATALOG = [
+  { id: 'foil', name: 'Foil Stamp', cost: 4, color: '#4a7fb5', desc: 'Apply Foil (+50 Chips) to selected card in hand.' },
+  { id: 'holo', name: 'Holo Stamp', cost: 4, color: '#cf5656', desc: 'Apply Holo (+10 Mult) to selected card in hand.' },
+  { id: 'poly', name: 'Polychrome', cost: 5, color: '#8462a8', desc: 'Apply Polychrome (x1.5 Mult) to selected card.' },
+  { id: 'jam_mod', name: 'Jam Shield', cost: 3, color: '#d99b38', desc: 'Blocks the next Launcher shot or +2/+4 draw penalty.' },
+  { id: 'clone', name: 'Clone Card', cost: 4, color: '#4f9674', desc: 'Duplicate your selected card in hand.' },
+  { id: 'purge', name: 'Purge', cost: 4, color: '#cf5656', desc: 'Remove up to 2 cards from hand (selected + 1 random).' }
+];
+
+/* ============================================================================
+   4. FINITE STATE MACHINE & GAME ENGINE
+   ============================================================================ */
+class GameEngine {
+  constructor() {
+    this.audio = new AudioEngine();
+    this.renderer = new PixelRenderer();
+
+    this.gameMode = 'EXTREME'; // 'EXTREME' | 'CLASSIC'
+    this.tableMode = 'BOTS_3'; // 'BOTS_3' (Player + 2 Bots) | 'PASS_PLAY' (2 Human Players)
+    this.allowStacking = true;
+    this.state = 'MENU';
+    this.speedMult = 1;
+    this.crtEnabled = false;
+    this.shakeEnabled = false;
+
+    this.roundNum = 1;
+    this.money = 4;
+    this.jokers = [];
+    this.mods = [];
+    this.rerollCost = 5;
+
+    this.isOnline = false;
+    this.isHost = false;
+    this.mySeat = 0;
+    this.remoteDepth = 0;
+    this.winnerSeat = null;
+    this.endReason = '';
+
+    this.roundScore = 0;
+    this.jamsCount = 0;
+    this.guaranteedJam = false;
+
+    this.reserveDeck = [];
+    this.discardPile = [];
+    this.seats = []; // [{ id, name, isHuman, hand }]
+    this.activeSeat = 0;
+    this.turnDir = 1; // 1 = CW, -1 = CCW
+    this.pendingStack = 0;
+    this.pendingStackType = null; // 'DRAW_2' | 'WILD_4'
+
+    this.activeColor = 'RED';
+    this.selectedCardId = null;
+    this.drawnPlayableCard = null;
+    this.pendingWildCard = null;
+    this.pendingChallenge = null;
+    this.remoteChallengeRequest = null;
+    this.pendingRemoteChallengeResolve = null;
+    this.pendingStarterWild = false;
+    this.unoWindowOpen = false;
+    this.unoCalledThisTurn = false;
+    this.shopInventory = [];
+    this.boosterChoices = [];
+  }
+
+  beginRemote() { this.remoteDepth = (this.remoteDepth || 0) + 1; }
+  endRemote() { this.remoteDepth = Math.max(0, (this.remoteDepth || 0) - 1); }
+  get remoteActing() { return (this.remoteDepth || 0) > 0; }
+
+  get playerHand() {
+    if (this.isOnline) {
+      // Host yang sedang memproses aksi tamu memakai tangan kursi tamu (activeSeat);
+      // selebihnya pemain online selalu memakai tangannya sendiri (mySeat).
+      const seatIdx = this.remoteActing ? this.activeSeat : this.mySeat;
+      return this.seats[seatIdx]?.hand || [];
+    }
+    const humanSeat = this.seats[this.activeSeat]?.isHuman ? this.seats[this.activeSeat] : this.seats[0];
+    return humanSeat ? humanSeat.hand : [];
+  }
+  set playerHand(val) {
+    if (this.isOnline) {
+      const seatIdx = this.remoteActing ? this.activeSeat : this.mySeat;
+      if (this.seats[seatIdx]) this.seats[seatIdx].hand = val;
+      return;
+    }
+    const humanSeat = this.seats[this.activeSeat]?.isHuman ? this.seats[this.activeSeat] : this.seats[0];
+    if (humanSeat) humanSeat.hand = val;
+  }
+
+  // Kartu yang ditampilkan di fan bawah (di online selalu tangan sendiri)
+  get viewHand() {
+    if (this.isOnline) return this.seats[this.mySeat]?.hand || [];
+    return this.playerHand;
+  }
+
+  canLocalAct() {
+    if (this.state !== 'PLAYER_TURN') return false;
+    if (this.isOnline) return this.activeSeat === this.mySeat;
+    return true;
+  }
+
+  get oppHand() {
+    return this.seats[1] ? this.seats[1].hand : [];
+  }
+  set oppHand(val) {
+    if (this.seats[1]) this.seats[1].hand = val;
+  }
+
+  delay(ms) {
+    return new Promise(res => setTimeout(res, Math.max(25, ms / this.speedMult)));
+  }
+
+  buildDeck() {
+    const deck = [];
+    let uid = 1;
+    if (this.gameMode === 'CLASSIC') {
+      // Standard 108-card Classic UNO Deck
+      for (const color of COLORS) {
+        deck.push({ id: uid++, color, type: 'NUMBER', value: 0, edition: null });
+        for (let n = 1; n <= 9; n++) {
+          deck.push({ id: uid++, color, type: 'NUMBER', value: n, edition: null });
+          deck.push({ id: uid++, color, type: 'NUMBER', value: n, edition: null });
+        }
+        for (const act of ['SKIP', 'REVERSE', 'DRAW_2']) {
+          deck.push({ id: uid++, color, type: act, value: act, edition: null });
+          deck.push({ id: uid++, color, type: act, value: act, edition: null });
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        deck.push({ id: uid++, color: 'WILD', type: 'WILD', value: 'WILD', edition: null });
+        deck.push({ id: uid++, color: 'WILD', type: 'WILD_DRAW_4', value: 'WILD_DRAW_4', edition: null });
+      }
+    } else {
+      // UNO Extreme Deck
+      for (const color of COLORS) {
+        for (let n = 1; n <= 9; n++) {
+          deck.push({ id: uid++, color, type: 'NUMBER', value: n, edition: null });
+          deck.push({ id: uid++, color, type: 'NUMBER', value: n, edition: null });
+        }
+        for (const act of ['SKIP', 'REVERSE', 'DISCARD_ALL', 'HIT_2']) {
+          deck.push({ id: uid++, color, type: act, value: act, edition: null });
+          deck.push({ id: uid++, color, type: act, value: act, edition: null });
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        deck.push({ id: uid++, color: 'WILD', type: 'WILD', value: 'WILD', edition: null });
+        deck.push({ id: uid++, color: 'WILD', type: 'WILD_HIT_4', value: 'WILD_HIT_4', edition: null });
+      }
+      for (let i = 0; i < 2; i++) {
+        deck.push({ id: uid++, color: 'WILD', type: 'WILD_ALL_HIT', value: 'WILD_ALL_HIT', edition: null });
+      }
+    }
+    return this.shuffle(deck);
+  }
+
+  shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  drawFromReserve() {
+    if (this.reserveDeck.length === 0) {
+      if (this.discardPile.length <= 1) {
+        this.reserveDeck = this.buildDeck();
+      } else {
+        const top = this.discardPile.pop();
+        this.reserveDeck = this.shuffle(this.discardPile);
+        this.discardPile = [top];
+        ui.setStatus('Reserve empty. Reshuffled discard pile into Launcher.');
+      }
+    }
+    return this.reserveDeck.pop();
+  }
+
+  startNewRun() {
+    this.audio.init();
+    this.roundNum = 1;
+    this.money = 4;
+    this.jokers = [];
+    this.mods = [];
+    this.rerollCost = 5;
+    this.jamsCount = 0;
+    this.guaranteedJam = false;
+    this.winnerSeat = null;
+    this.endReason = '';
+    this.deployStage();
+  }
+
+  // Mulai ronde baru: tidak ada blind/ante/target skor. Habiskan kartu = menang!
+  deployStage() {
+    this.renderer.setMoodForStage('SMALL');
+    document.body.classList.toggle('online-mode', !!this.isOnline);
+    document.body.classList.toggle('pass-mode', !this.isOnline && this.tableMode === 'PASS_PLAY');
+
+    this.roundScore = 0;
+    this.selectedCardId = null;
+    this.drawnPlayableCard = null;
+    this.pendingWildCard = null;
+    this.pendingChallenge = null;
+    this.remoteChallengeRequest = null;
+    this.pendingRemoteChallengeResolve = null;
+    this.pendingStarterWild = false;
+    this.unoWindowOpen = false;
+    this.unoCalledThisTurn = false;
+    this.turnDir = 1;
+    this.pendingStack = 0;
+    this.pendingStackType = null;
+    this.winnerSeat = null;
+    this.endReason = '';
+
+    this.reserveDeck = this.buildDeck();
+    this.discardPile = [];
+
+    if (this.isOnline) {
+      this.seats = [
+        { id: 0, name: 'HOST (P1)', isHuman: true, hand: [] },
+        { id: 1, name: 'GUEST (P2)', isHuman: true, hand: [] }
+      ];
+    } else if (this.tableMode === 'PASS_PLAY') {
+      this.seats = [
+        { id: 0, name: 'PLAYER 1', isHuman: true, hand: [] },
+        { id: 1, name: 'PLAYER 2', isHuman: true, hand: [] }
+      ];
+    } else {
+      this.seats = [
+        { id: 0, name: 'PLAYER 1', isHuman: true, hand: [] },
+        { id: 1, name: 'UNIT-07', isHuman: false, hand: [] },
+        { id: 2, name: 'UNIT-09', isHuman: false, hand: [] }
+      ];
+    }
+    this.activeSeat = 0;
+
+    for (let i = 0; i < 7; i++) {
+      for (const s of this.seats) s.hand.push(this.drawFromReserve());
+    }
+
+    // Kartu awal (aturan resmi UNO):
+    // - Wild Draw 4 (atau Wild Hit 4 / Wild All Hit) dikembalikan ke deck lalu ambil kartu lain.
+    // - Wild biasa: pemain pertama memilih warna awal.
+    // - Skip: pemain pertama dilewati.
+    // - Reverse: arah putaran dibalik, pemain di kanan pemain pertama mulai (2 pemain = Skip).
+    // - Draw Two / Hit 2: pemain pertama ambil 2 kartu lalu dilewati.
+    let starter = this.drawFromReserve();
+    while (['WILD_DRAW_4', 'WILD_HIT_4', 'WILD_ALL_HIT'].includes(starter.type)) {
+      this.reserveDeck.unshift(starter);
+      this.reserveDeck = this.shuffle(this.reserveDeck);
+      starter = this.drawFromReserve();
+    }
+    this.discardPile.push(starter);
+    this.activeColor = starter.color === 'WILD' ? 'RED' : starter.color;
+
+    let starterNote = '';
+    let startedWithWild = false;
+    const firstSeat = this.seats[0];
+    const secondSeat = this.seats[1];
+    if (starter.color === 'WILD') {
+      startedWithWild = true;
+      this.pendingStarterWild = true;
+      this.activeSeat = 0;
+      starterNote = `Kartu awal WILD! ${firstSeat.name} pilih warna awal dulu.`;
+    } else if (starter.type === 'SKIP') {
+      this.activeSeat = 1;
+      starterNote = `Kartu awal SKIP! ${firstSeat.name} dilewati, ${secondSeat.name} mulai duluan.`;
+    } else if (starter.type === 'REVERSE') {
+      this.turnDir = -1;
+      this.activeSeat = this.nextSeatIndex(1);
+      ui.updateDirection();
+      starterNote = this.seats.length === 2
+        ? `Kartu awal REVERSE! Di 2 pemain Reverse = Skip, ${firstSeat.name} dilewati dan ${secondSeat.name} mulai.`
+        : `Kartu awal REVERSE! Arah putaran dibalik, ${this.seats[this.activeSeat].name} mulai duluan.`;
+    } else if (starter.type === 'DRAW_2' || starter.type === 'HIT_2') {
+      for (let i = 0; i < 2; i++) firstSeat.hand.push(this.drawFromReserve());
+      this.activeSeat = 1;
+      starterNote = `Kartu awal ${starter.type === 'DRAW_2' ? '+2' : 'HIT 2'}! ${firstSeat.name} ambil 2 kartu & dilewati, ${secondSeat.name} mulai duluan.`;
+    } else if (starter.type === 'DISCARD_ALL') {
+      starterNote = `Kartu awal Discard All: tidak ada efek tambahan, ${firstSeat.name} mulai.`;
+    }
+
+    this.state = startedWithWild ? 'STARTER_WILD' : 'PLAYER_TURN';
+    ui.closeAllModals();
+    if (typeof ui.updateReactor === 'function') ui.updateReactor(0, 0, 'SIAP MAIN');
+    ui.updateAll(true);
+
+    let statusMsg;
+    if (this.isOnline) {
+      if (startedWithWild) {
+        statusMsg = 'Kartu awal WILD! Host (P1) pilih warna awal...';
+      } else if (this.activeSeat === 0) {
+        statusMsg = `Match dimulai! Giliranmu (Host/P1).${starterNote ? ' ' + starterNote : ''}`;
+      } else {
+        statusMsg = `Match dimulai! ${this.seats[this.activeSeat].name} mulai duluan.${starterNote ? ' ' + starterNote : ''}`;
+      }
+    } else if (this.tableMode === 'PASS_PLAY') {
+      statusMsg = starterNote
+        ? `${starterNote} Giliran ${this.seats[this.activeSeat].name}: cocokkan ${this.activeColor}.`
+        : `Giliran PLAYER 1. Cocokkan ${this.activeColor} atau ${this.getTopDiscard().value}.`;
+    } else {
+      const prompt = this.gameMode === 'CLASSIC' ? 'ambil dari Classic Deck' : 'tekan Launcher';
+      statusMsg = starterNote
+        ? `${starterNote} Giliran ${this.seats[this.activeSeat].name}.`
+        : `Cocokkan ${this.activeColor} atau ${this.getTopDiscard().value}, atau ${prompt}.`;
+    }
+    ui.setStatus(statusMsg);
+
+    if (startedWithWild) {
+      document.getElementById('modal-wild-title').textContent = 'PILIH WARNA AWAL';
+      ui.openModal('modal-wild');
+    }
+    if (this.isOnline && this.isHost && typeof p2p !== 'undefined') p2p.broadcastState(statusMsg);
+    if (!startedWithWild && !this.isOnline && this.tableMode === 'PASS_PLAY' && this.activeSeat === 1) {
+      document.getElementById('pp-title').textContent = `${this.seats[1].name} TURN`;
+      ui.openModal('modal-passplay');
+    }
+    if (!startedWithWild && !this.seats[this.activeSeat].isHuman) {
+      Promise.resolve(this.advanceTurnTo(this.activeSeat)).catch(err => console.error('bot start turn error', err));
+    }
+  }
+
+  // Selector pod lawan untuk animasi kartu terbang
+  getSeatPodSelector(seatIdx) {
+    if (this.isOnline || this.tableMode === 'PASS_PLAY') return '#rival-pod-1';
+    return `#rival-pod-${seatIdx}`;
+  }
+
+  // Apakah kursi ini ditampilkan di fan tangan bawah?
+  isLocalFanSeat(seatIdx) {
+    if (this.isOnline) return seatIdx === this.mySeat;
+    if (this.tableMode === 'PASS_PLAY') return true;
+    return seatIdx === 0;
+  }
+
+  getTopDiscard() {
+    return this.discardPile[this.discardPile.length - 1];
+  }
+
+  nextSeatIndex(steps = 1) {
+    const n = this.seats.length;
+    return (this.activeSeat + steps * this.turnDir + n * 4) % n;
+  }
+
+  isCardPlayable(card) {
+    // If an active +2 / +4 stack is pending and stacking house-rule is enabled
+    if (this.allowStacking && this.pendingStack > 0) {
+      if (this.pendingStackType === 'DRAW_2') {
+        return card.type === 'DRAW_2' || card.type === 'HIT_2' || card.type === 'WILD_DRAW_4' || card.type === 'WILD_HIT_4';
+      }
+      if (this.pendingStackType === 'WILD_4') {
+        return card.type === 'WILD_DRAW_4' || card.type === 'WILD_HIT_4';
+      }
+    }
+    if (card.color === 'WILD') return true;
+    if (card.color === this.activeColor) return true;
+    const top = this.getTopDiscard();
+    if (!top) return true;
+    if (card.type === 'NUMBER' && top.type === 'NUMBER' && card.value === top.value) return true;
+    if (card.type !== 'NUMBER' && card.type === top.type) return true;
+    return false;
+  }
+
+  hasAnyPlayableCard() {
+    return this.playerHand.some(c => this.isCardPlayable(c));
+  }
+
+  // Resolve Blueprint Joker copying the Joker directly below it with loop protection
+  getEffectiveJokers() {
+    return this.jokers.map((j, idx) => {
+      if (j.id !== 'blueprint') return j;
+      let cursor = idx + 1;
+      const visited = new Set([idx]);
+      while (cursor < this.jokers.length && !visited.has(cursor)) {
+        visited.add(cursor);
+        if (this.jokers[cursor].id !== 'blueprint') {
+          return { ...this.jokers[cursor], sourceIdx: idx };
+        }
+        cursor++;
+      }
+      return j;
+    });
+  }
+
+  hasJoker(id) {
+    return this.getEffectiveJokers().some(j => j.id === id);
+  }
+
+  countJoker(id) {
+    return this.getEffectiveJokers().filter(j => j.id === id).length;
+  }
+
+  cardMatchesColor(card, color) {
+    if (card.color === color) return true;
+    if (card.color === 'WILD' && this.hasJoker('colorblind')) return true;
+    return false;
+  }
+
+  selectCard(cardId) {
+    if (this.state !== 'PLAYER_TURN') return;
+    if (this.isOnline && this.activeSeat !== this.mySeat && !this.remoteActing) return;
+    const card = this.playerHand.find(c => c.id === cardId);
+    if (!card) return;
+    this.audio.hoverTick();
+    if (this.selectedCardId === cardId && this.isCardPlayable(card)) {
+      this.attemptPlaySelected();
+      return;
+    }
+    this.selectedCardId = cardId;
+    ui.updateHandAndControls();
+  }
+
+  attemptPlaySelected() {
+    if (this.state !== 'PLAYER_TURN' || !this.selectedCardId) return;
+    if (this.isOnline && this.activeSeat !== this.mySeat && !this.remoteActing) return;
+    const card = this.playerHand.find(c => c.id === this.selectedCardId);
+    if (!card || !this.isCardPlayable(card)) return;
+
+    if (card.color === 'WILD') {
+      this.pendingWildCard = card;
+      this.state = 'WILD_PICK';
+      document.getElementById('modal-wild-title').textContent = 'SET ACTIVE COLOR';
+      ui.openModal('modal-wild');
+      return;
+    }
+    if (this.isOnline && !this.isHost) {
+      p2p.sendAction({ type: 'PLAY_CARD', cardId: card.id, chosenColor: card.color });
+      this.selectedCardId = null;
+      this.state = 'WAIT_ONLINE';
+      ui.updateAll();
+      return;
+    }
+    this.resolvePlayerPlay(card, card.color);
+  }
+
+  confirmWildColor(color) {
+    if (!COLORS.includes(color)) return;
+    // Kartu awal Wild: pemain pertama memilih warna awal sebelum giliran dimulai.
+    if (this.state === 'STARTER_WILD') {
+      if (this.isOnline && !this.isHost) return;
+      this.pendingStarterWild = false;
+      this.activeColor = color;
+      this.state = 'PLAYER_TURN';
+      document.getElementById('modal-wild-title').textContent = 'SET ACTIVE COLOR';
+      ui.closeModal('modal-wild');
+      const msg = `Kartu awal WILD! Warna awal: ${color}. Giliranmu!`;
+      ui.setStatus(msg);
+      ui.updateAll();
+      if (this.isOnline && this.isHost && typeof p2p !== 'undefined') p2p.broadcastState(msg);
+      return;
+    }
+    if (this.state !== 'WILD_PICK' || !this.pendingWildCard) return;
+    const card = this.pendingWildCard;
+    this.pendingWildCard = null;
+    this.drawnPlayableCard = null;
+    document.getElementById('modal-wild-title').textContent = 'SET ACTIVE COLOR';
+    ui.closeModal('modal-wild');
+    if (this.isOnline && !this.isHost) {
+      p2p.sendAction({ type: 'PLAY_CARD', cardId: card.id, chosenColor: color });
+      this.selectedCardId = null;
+      this.state = 'WAIT_ONLINE';
+      ui.updateAll();
+      return;
+    }
+    this.resolvePlayerPlay(card, color);
+  }
+
+  async resolvePlayerPlay(mainCard, chosenColor) {
+    this.state = 'RESOLVING_PLAY';
+    this.selectedCardId = null;
+    this.drawnPlayableCard = null;
+    this.audio.resetPitch();
+    this.audio.cardSlap();
+
+    const prevTop = this.getTopDiscard();
+    const prevActiveColor = this.activeColor;
+    const hadMatchingColorBeforeWild = this.playerHand.some(c => c.id !== mainCard.id && c.color === this.activeColor);
+
+    // Discard All logic: buang semua kartu sewarna sekaligus
+    let cardsToPlay = [mainCard];
+    if (mainCard.type === 'DISCARD_ALL') {
+      const extras = this.playerHand.filter(c => c.id !== mainCard.id && c.color === mainCard.color);
+      cardsToPlay = [mainCard, ...extras];
+    }
+
+    const playedIds = new Set(cardsToPlay.map(c => c.id));
+    this.playerHand = this.playerHand.filter(c => !playedIds.has(c.id));
+
+    // Launch flying card arc from the active player's hand to Discard Pile
+    const fromSel = this.isLocalFanSeat(this.activeSeat) ? '#player-hand-fan' : this.getSeatPodSelector(this.activeSeat);
+    this.renderer.spawnFlyingCard(mainCard, fromSel, '#discard-ring', true, 0.24);
+    await this.delay(190);
+
+    for (const c of cardsToPlay) this.discardPile.push(c);
+    this.activeColor = chosenColor;
+    this.renderer.spawnShockwave('#discard-ring', '#efe9dc');
+    this.renderer.spawnBurstParticles('#discard-ring', '#d99b38', 10);
+
+    // Open UNO window if player dropped from 2+ cards down to 1 card
+    if (this.playerHand.length === 1 && !this.unoCalledThisTurn) {
+      this.unoWindowOpen = true;
+      this.audio.unoBeep();
+      ui.setStatus('1 CARD REMAINING! Hit UNO! before turn ends.');
+    }
+
+    ui.updateAll();
+    ui.animateDiscardSlam();
+
+    // SCORE CALCULATION PIPELINE (Only scores for P1 in Pass & Play or Human in Solo)
+    const scoresForRun = this.activeSeat === 0 || this.isOnline;
+    let chips = 0;
+    let mult = 1;
+    const effJokers = this.getEffectiveJokers();
+    const evalLabel = cardsToPlay.length > 1 ? `DISCARD ALL (${cardsToPlay.length})` : `${mainCard.color} ${mainCard.value}`;
+    if (scoresForRun) ui.updateReactor(chips, mult, evalLabel);
+
+    for (let i = 0; i < cardsToPlay.length && scoresForRun; i++) {
+      const c = cardsToPlay[i];
+      const reps = (c.type !== 'NUMBER' && this.hasJoker('echo')) ? 2 : 1;
+
+      for (let r = 0; r < reps; r++) {
+        if (r > 0) {
+          await this.delay(140);
+          const echoIdx = effJokers.findIndex(j => j.id === 'echo');
+          if (echoIdx >= 0) ui.pulseJoker(effJokers[echoIdx].sourceIdx ?? echoIdx);
+          ui.spawnPopup('ECHO RETRIGGER!', '#8462a8', '#discard-ring');
+        }
+
+        let baseChips = c.type === 'NUMBER' ? (Number(c.value) === 0 ? 15 : Number(c.value)) : (c.color === 'WILD' ? 20 : 15);
+
+        if (baseChips > 0) {
+          chips += baseChips;
+          this.audio.chipDing();
+          ui.updateReactor(chips, mult, evalLabel, 'chips');
+          ui.spawnPopup(`+${baseChips}`, '#7ab8f5', '#discard-ring');
+        }
+
+        // Card Edition Triggers
+        if (c.edition === 'foil') {
+          await this.delay(150);
+          chips += 50;
+          this.audio.chipDing();
+          ui.updateReactor(chips, mult, evalLabel, 'chips');
+          ui.spawnPopup('+50 FOIL', '#7ab8f5', '#discard-ring');
+        } else if (c.edition === 'holo') {
+          await this.delay(150);
+          mult += 10;
+          this.audio.multDing();
+          ui.updateReactor(chips, mult, evalLabel, 'mult');
+          ui.spawnPopup('+10 HOLO', '#f28585', '#discard-ring');
+        } else if (c.edition === 'poly') {
+          await this.delay(150);
+          mult = Math.round(mult * 1.5 * 10) / 10;
+          this.audio.multDing();
+          ui.updateReactor(chips, mult, evalLabel, 'mult');
+          ui.spawnPopup('x1.5 POLY', '#b993e0', '#discard-ring');
+        }
+
+        // Per-card Joker Hooks
+        for (let jIdx = 0; jIdx < effJokers.length; jIdx++) {
+          const jk = effJokers[jIdx];
+          const slotId = `#jk-slot-${jk.sourceIdx ?? jIdx}`;
+
+          if (jk.id === 'pyro' && this.cardMatchesColor(c, 'RED')) {
+            await this.delay(130);
+            mult += 15;
+            this.audio.multDing();
+            ui.pulseJoker(jk.sourceIdx ?? jIdx);
+            this.renderer.spawnBeam(slotId, '#nixie-mult', '#cf5656');
+            ui.updateReactor(chips, mult, evalLabel, 'mult');
+            ui.spawnPopup('+15 Mult', '#cf5656', slotId);
+          }
+          if (jk.id === 'cobalt_core' && this.cardMatchesColor(c, 'BLUE')) {
+            await this.delay(130);
+            chips += 45;
+            this.audio.chipDing();
+            ui.pulseJoker(jk.sourceIdx ?? jIdx);
+            this.renderer.spawnBeam(slotId, '#nixie-chips', '#4a7fb5');
+            ui.updateReactor(chips, mult, evalLabel, 'chips');
+            ui.spawnPopup('+45 Chips', '#4a7fb5', slotId);
+          }
+          if (jk.id === 'emerald_vault' && this.cardMatchesColor(c, 'GREEN')) {
+            await this.delay(130);
+            this.money += 2;
+            this.audio.cashChing();
+            ui.pulseJoker(jk.sourceIdx ?? jIdx);
+            this.renderer.spawnBeam(slotId, '#hdr-money', '#4f9674');
+            ui.updateHeader();
+            ui.spawnPopup('+$2', '#d99b38', slotId);
+          }
+          if (jk.id === 'amber_prism' && this.cardMatchesColor(c, 'YELLOW')) {
+            await this.delay(130);
+            chips += 20;
+            mult += 12;
+            this.audio.multDing();
+            ui.pulseJoker(jk.sourceIdx ?? jIdx);
+            this.renderer.spawnBeam(slotId, '#nixie-mult', '#d99b38');
+            ui.updateReactor(chips, mult, evalLabel, 'mult');
+            ui.spawnPopup('+20 / +12', '#d99b38', slotId);
+          }
+          if (jk.id === 'surge_cap' && c.type === 'NUMBER' && Number(c.value) % 2 === 1) {
+            await this.delay(130);
+            chips += 35;
+            this.audio.chipDing();
+            ui.pulseJoker(jk.sourceIdx ?? jIdx);
+            this.renderer.spawnBeam(slotId, '#nixie-chips', '#d99b38');
+            ui.updateReactor(chips, mult, evalLabel, 'chips');
+            ui.spawnPopup('+35 Chips', '#d99b38', slotId);
+          }
+          if (jk.id === 'crimson_tax' && c.type === 'NUMBER' && Number(c.value) % 2 === 0) {
+            await this.delay(130);
+            mult += 10;
+            this.audio.multDing();
+            ui.pulseJoker(jk.sourceIdx ?? jIdx);
+            this.renderer.spawnBeam(slotId, '#nixie-mult', '#cf5656');
+            ui.updateReactor(chips, mult, evalLabel, 'mult');
+            ui.spawnPopup('+10 Mult', '#cf5656', slotId);
+          }
+          if (jk.id === 'wildfire' && c.color === 'WILD') {
+            await this.delay(130);
+            chips += 80;
+            mult += 16;
+            this.audio.multDing();
+            ui.pulseJoker(jk.sourceIdx ?? jIdx);
+            this.renderer.spawnBeam(slotId, '#nixie-mult', '#d99b38');
+            ui.updateReactor(chips, mult, evalLabel, 'mult');
+            ui.spawnPopup('+80 / +16', '#d99b38', slotId);
+          }
+        }
+      }
+    }
+
+    // Post-Play Joker Hooks
+    for (let jIdx = 0; jIdx < effJokers.length; jIdx++) {
+      const jk = effJokers[jIdx];
+      const slotId = `#jk-slot-${jk.sourceIdx ?? jIdx}`;
+
+      if (jk.id === 'pair_engine' && prevTop && String(mainCard.value) === String(prevTop.value)) {
+        await this.delay(150);
+        chips += 40;
+        this.audio.chipDing();
+        ui.pulseJoker(jk.sourceIdx ?? jIdx);
+        this.renderer.spawnBeam(slotId, '#nixie-chips', '#4a7fb5');
+        ui.updateReactor(chips, mult, evalLabel, 'chips');
+        ui.spawnPopup('+40 Pair', '#4a7fb5', slotId);
+      }
+      if (jk.id === 'minimalist' && this.playerHand.length <= 3) {
+        await this.delay(150);
+        chips += 60;
+        mult += 15;
+        this.audio.multDing();
+        ui.pulseJoker(jk.sourceIdx ?? jIdx);
+        this.renderer.spawnBeam(slotId, '#nixie-mult', '#4f9674');
+        ui.updateReactor(chips, mult, evalLabel, 'mult');
+        ui.spawnPopup('+60 / +15', '#4f9674', slotId);
+      }
+      if (jk.id === 'glass' && this.playerHand.length <= 2) {
+        await this.delay(150);
+        mult = Math.round(mult * 3);
+        this.audio.multDing();
+        ui.pulseJoker(jk.sourceIdx ?? jIdx);
+        this.renderer.spawnBeam(slotId, '#nixie-mult', '#efe9dc');
+        ui.updateReactor(chips, mult, evalLabel, 'mult');
+        ui.spawnPopup('x3 Mult', '#efe9dc', slotId);
+      }
+      if (jk.id === 'overdrive' && ((mainCard.type === 'DISCARD_ALL' && cardsToPlay.length > 1) || Number(mainCard.value) === 0)) {
+        await this.delay(150);
+        const factor = mainCard.type === 'DISCARD_ALL' ? Math.pow(1.5, cardsToPlay.length - 1) : 1.5;
+        mult = Math.round(mult * factor * 10) / 10;
+        this.audio.multDing();
+        ui.pulseJoker(jk.sourceIdx ?? jIdx);
+        this.renderer.spawnBeam(slotId, '#nixie-mult', '#8462a8');
+        ui.updateReactor(chips, mult, evalLabel, 'mult');
+        ui.spawnPopup(`x${factor.toFixed(1)} Mult`, '#8462a8', slotId);
+      }
+      if (jk.id === 'scrap_dealer' && (jk.bonusChips || 0) > 0) {
+        await this.delay(150);
+        chips += jk.bonusChips;
+        this.audio.chipDing();
+        ui.pulseJoker(jk.sourceIdx ?? jIdx);
+        this.renderer.spawnBeam(slotId, '#nixie-chips', '#d99b38');
+        ui.updateReactor(chips, mult, evalLabel, 'chips');
+        ui.spawnPopup(`+${jk.bonusChips} Scrap`, '#d99b38', slotId);
+      }
+      if (jk.id === 'last_stand' && this.unoCalledThisTurn) {
+        await this.delay(150);
+        chips += 100;
+        mult *= 2;
+        this.audio.multDing();
+        ui.pulseJoker(jk.sourceIdx ?? jIdx);
+        this.renderer.spawnBeam(slotId, '#nixie-mult', '#cf5656');
+        ui.updateReactor(chips, mult, evalLabel, 'mult');
+        ui.spawnPopup('+100 & x2', '#cf5656', slotId);
+      }
+    }
+
+    // UNO OUT Empty Hand Check
+    let unoOut = false;
+    if (this.playerHand.length === 0) {
+      unoOut = true;
+      await this.delay(220);
+      const totalOppCards = this.seats.reduce((acc, s, i) => i === this.activeSeat ? acc : acc + s.hand.length, 0);
+      const rivalBonus = totalOppCards * 15;
+      chips += rivalBonus;
+      mult *= 3;
+      this.audio.unoBeep();
+      this.renderer.triggerShake(8, 0.3);
+      this.renderer.spawnBurstParticles('#center-table', '#d99b38', 24);
+      ui.updateReactor(chips, mult, 'UNO OUT! x3', 'mult');
+      ui.spawnPopup(`UNO OUT! +${rivalBonus} & x3`, '#d99b38', '#center-table');
+    }
+
+    if (scoresForRun) {
+      await this.delay(260);
+      const totalAdded = Math.round(chips * mult);
+      this.roundScore += totalAdded;
+      if (totalAdded >= 300) this.renderer.triggerShake(5, 0.2);
+      this.renderer.spawnBurstParticles('#hdr-score-now', '#4f9674', 12);
+      ui.spawnPopup(`+${totalAdded.toLocaleString()} PTS`, '#4f9674', '#hdr-score-now');
+      ui.updateHeader();
+    }
+
+    if (unoOut) {
+      // Aturan resmi UNO: kalau kartu terakhir adalah +2 / Wild +4, lawan tetap kena efeknya sebelum ronde selesai.
+      const lastType = mainCard.type;
+      if (lastType === 'DRAW_2' || lastType === 'HIT_2') {
+        const nextIdx = this.nextSeatIndex(1);
+        ui.setStatus(`Kartu terakhir ${lastType === 'DRAW_2' ? '+2' : 'Hit 2'}! ${this.seats[nextIdx].name} tetap kena efeknya.`);
+        await this.triggerDrawOrLauncher(nextIdx, 2, false);
+      } else if (lastType === 'WILD_DRAW_4' || lastType === 'WILD_HIT_4') {
+        const nextIdx = this.nextSeatIndex(1);
+        ui.setStatus(`Kartu terakhir Wild +4! ${this.seats[nextIdx].name} tetap kena efeknya.`);
+        await this.triggerDrawOrLauncher(nextIdx, 4, false);
+      } else if (lastType === 'WILD_ALL_HIT') {
+        ui.setStatus('Kartu terakhir Wild All Hit! Semua lawan tetap kena efeknya.');
+        for (let s = 0; s < this.seats.length; s++) {
+          if (s !== this.activeSeat) await this.triggerDrawOrLauncher(s, 1, false);
+        }
+      }
+      await this.delay(450);
+      await this.finishRound(this.activeSeat);
+      return;
+    }
+
+    // Enforce UNO Callout penalty if player stayed at 1 card without pressing UNO!
+    if (this.playerHand.length === 1 && !this.unoCalledThisTurn) {
+      await this.delay(this.isOnline ? 3000 : 1250);
+      if (!this.unoCalledThisTurn) {
+        this.unoWindowOpen = false;
+        ui.updateHandAndControls();
+        ui.setStatus('Missed UNO! callout. 2-card penalty!');
+        await this.triggerDrawOrLauncher(this.activeSeat, 2, true);
+      }
+    }
+    this.unoWindowOpen = false;
+    this.unoCalledThisTurn = false;
+
+    // Resolve Action Card Effects (Reverse, Skip, Stacking +2/+4, Wild +4 Challenge, Wild All Hit)
+    let skipSteps = 1;
+    if (mainCard.type === 'REVERSE') {
+      this.turnDir *= -1;
+      ui.updateDirection();
+      if (this.seats.length === 2) {
+        skipSteps = 2; // In 2-player UNO, Reverse acts like Skip
+        ui.setStatus('REVERSE! Di 2 pemain Reverse = Skip, lawan kehilangan giliran.');
+      } else {
+        ui.setStatus(`ARAH DIBALIK (${this.turnDir === 1 ? 'CW ↻' : 'CCW ↺'})!`);
+      }
+    } else if (mainCard.type === 'SKIP') {
+      skipSteps = 2;
+      const skippedSeat = this.seats[this.nextSeatIndex(1)];
+      ui.setStatus(`SKIP! ${skippedSeat.name} kehilangan giliran.`);
+    } else if (mainCard.type === 'HIT_2' || mainCard.type === 'DRAW_2') {
+      const nextIdx = this.nextSeatIndex(1);
+      if (this.allowStacking) {
+        this.pendingStack += 2;
+        this.pendingStackType = 'DRAW_2';
+        ui.setStatus(`STACK +${this.pendingStack} untuk ${this.seats[nextIdx].name}!`);
+      } else {
+        ui.setStatus(`${mainCard.type === 'DRAW_2' ? 'DRAW TWO' : 'HIT 2'}! ${this.seats[nextIdx].name} ambil 2 kartu & dilewati.`);
+        await this.triggerDrawOrLauncher(nextIdx, 2, true);
+        skipSteps = 2;
+      }
+    } else if (mainCard.type === 'WILD_HIT_4' || mainCard.type === 'WILD_DRAW_4') {
+      const nextIdx = this.nextSeatIndex(1);
+      if (this.allowStacking) {
+        this.pendingStack += 4;
+        this.pendingStackType = 'WILD_4';
+        ui.setStatus(`STACK WILD +${this.pendingStack} untuk ${this.seats[nextIdx].name}!`);
+      } else {
+        skipSteps = await this.askChallengeDecision(this.activeSeat, nextIdx, hadMatchingColorBeforeWild, prevActiveColor);
+      }
+    } else if (mainCard.type === 'WILD_ALL_HIT') {
+      ui.setStatus('WILD ALL HIT! Semua lawan menembak Launcher!');
+      for (let s = 0; s < this.seats.length; s++) {
+        if (s !== this.activeSeat) await this.triggerDrawOrLauncher(s, 1, true);
+      }
+    }
+
+    await this.advanceTurnTo(this.nextSeatIndex(skipSteps));
+  }
+
+  async advanceTurnTo(seatIdx) {
+    this.activeSeat = seatIdx;
+    // Giliran baru: reset status panggilan UNO dari giliran sebelumnya (mis. pemain memanggil UNO lalu memilih draw).
+    this.unoWindowOpen = false;
+    this.unoCalledThisTurn = false;
+    const seat = this.seats[this.activeSeat];
+    ui.updateAll();
+
+    if (seat.isHuman) {
+      if (!this.isOnline && this.tableMode === 'PASS_PLAY') {
+        document.getElementById('pp-title').textContent = `${seat.name} TURN`;
+        ui.openModal('modal-passplay');
+      }
+      this.state = 'PLAYER_TURN';
+      ui.updateAll();
+      let statusMsg;
+      if (this.isOnline) {
+        if (this.activeSeat === this.mySeat) {
+          statusMsg = this.pendingStack > 0
+            ? `Giliranmu! Tumpuk +2/+4 atau tekan ${this.gameMode === 'CLASSIC' ? 'Draw' : 'Launcher'} untuk ambil +${this.pendingStack}.`
+            : `Giliranmu! Cocokkan ${this.activeColor} atau ${this.getTopDiscard().value}.`;
+        } else {
+          statusMsg = 'Menunggu lawan...';
+        }
+      } else if (this.pendingStack > 0) {
+        statusMsg = `${seat.name}: tumpuk +2/+4 atau tekan Draw/Launcher untuk ambil +${this.pendingStack}!`;
+      } else {
+        statusMsg = `${seat.name}: cocokkan ${this.activeColor} atau ${this.getTopDiscard().value}.`;
+      }
+      ui.setStatus(statusMsg);
+      if (this.isOnline && this.isHost && typeof p2p !== 'undefined') p2p.broadcastState(statusMsg);
+    } else {
+      await this.runBotTurn(seatIdx);
+    }
+  }
+
+  pressUnoButton() {
+    if (this.isOnline && !this.isHost) {
+      const hand = this.viewHand;
+      if ((hand.length === 1 || hand.length === 2) && !this.unoCalledThisTurn) {
+        this.audio.unoBeep();
+        p2p.sendAction({ type: 'PRESS_UNO' });
+      }
+      return;
+    }
+    if (this.isOnline && this.activeSeat !== this.mySeat && !this.remoteActing) return;
+    const hand = this.playerHand;
+    if ((hand.length === 1 || hand.length === 2) && !this.unoCalledThisTurn) {
+      this.unoCalledThisTurn = true;
+      this.unoWindowOpen = false;
+      this.audio.unoBeep();
+      if (!this.isOnline && this.activeSeat === 0) this.roundScore += 25;
+      ui.spawnPopup(this.isOnline ? 'UNO!' : 'UNO! +25', '#d99b38', '#btn-uno');
+      ui.setStatus('UNO! Aman dari hukuman 2 kartu.');
+      ui.updateAll();
+      if (this.isOnline && this.isHost && typeof p2p !== 'undefined') p2p.broadcastState();
+    }
+  }
+
+  async playerFireLauncher() {
+    if (this.state !== 'PLAYER_TURN') return;
+    if (this.isOnline && this.activeSeat !== this.mySeat && !this.remoteActing) return;
+    if (this.isOnline && !this.isHost) {
+      p2p.sendAction({ type: 'DRAW_OR_LAUNCH' });
+      this.selectedCardId = null;
+      this.state = 'WAIT_ONLINE';
+      ui.updateAll();
+      return;
+    }
+    this.selectedCardId = null;
+
+    // Resolve accumulated +2/+4 stack if player cannot/does not stack
+    if (this.pendingStack > 0) {
+      const penalty = this.pendingStack;
+      this.pendingStack = 0;
+      this.pendingStackType = null;
+      ui.setStatus(`Took stacked penalty (+${penalty})!`);
+      await this.triggerDrawOrLauncher(this.activeSeat, penalty, true);
+      await this.advanceTurnTo(this.nextSeatIndex(1));
+      return;
+    }
+
+    // Classic UNO Draw-to-Play rule: draw 1 card and let player play it immediately if playable!
+    if (this.gameMode === 'CLASSIC') {
+      const beforeIds = new Set(this.playerHand.map(c => c.id));
+      await this.triggerDrawOrLauncher(this.activeSeat, 1, false);
+      const newlyDrawn = this.playerHand.find(c => !beforeIds.has(c.id));
+      if (newlyDrawn && this.isCardPlayable(newlyDrawn)) {
+        this.drawnPlayableCard = newlyDrawn;
+        this.selectedCardId = newlyDrawn.id;
+        this.state = 'PLAYER_TURN';
+        const msg = `Kartu ${newlyDrawn.color} ${newlyDrawn.value} cocok! Klik PLAY DRAWN atau KEEP & PASS.`;
+        ui.setStatus(msg);
+        ui.updateAll();
+        if (this.isOnline && this.isHost && typeof p2p !== 'undefined') p2p.broadcastState(msg);
+        return;
+      }
+    } else {
+      await this.triggerDrawOrLauncher(this.activeSeat, 1, false);
+    }
+
+    await this.finishPlayerDrawTurn();
+  }
+
+  async playDrawnCardNow() {
+    if (!this.drawnPlayableCard || this.state !== 'PLAYER_TURN') return;
+    if (this.isOnline && this.activeSeat !== this.mySeat && !this.remoteActing) return;
+    const card = this.drawnPlayableCard;
+    this.selectedCardId = card.id;
+    if (this.isOnline && !this.isHost) {
+      if (card.color === 'WILD') {
+        this.pendingWildCard = card;
+        this.drawnPlayableCard = null;
+        this.state = 'WILD_PICK';
+        document.getElementById('modal-wild-title').textContent = 'SET ACTIVE COLOR';
+        ui.openModal('modal-wild');
+        return;
+      }
+      this.drawnPlayableCard = null;
+      p2p.sendAction({ type: 'PLAY_CARD', cardId: card.id, chosenColor: card.color });
+      this.selectedCardId = null;
+      this.state = 'WAIT_ONLINE';
+      ui.updateAll();
+      return;
+    }
+    this.drawnPlayableCard = null;
+    this.attemptPlaySelected();
+  }
+
+  async finishPlayerDrawTurn() {
+    if (this.isOnline && !this.isHost) {
+      if (this.activeSeat !== this.mySeat) return;
+      this.drawnPlayableCard = null;
+      this.state = 'WAIT_ONLINE';
+      p2p.sendAction({ type: 'KEEP_DRAWN' });
+      ui.updateAll();
+      return;
+    }
+    if (this.isOnline && this.activeSeat !== this.mySeat && !this.remoteActing) return;
+    this.drawnPlayableCard = null;
+    await this.advanceTurnTo(this.nextSeatIndex(1));
+  }
+
+  async triggerDrawOrLauncher(seatIdx, amount = 1, isPenalty = false) {
+    const prev = this.state;
+    this.state = 'LAUNCHER_SEQUENCE';
+    ui.updateAll();
+
+    const seat = this.seats[seatIdx];
+    const faceUp = this.isLocalFanSeat(seatIdx);
+    const destSel = faceUp ? '#player-hand-fan' : this.getSeatPodSelector(seatIdx);
+
+    if (this.gameMode === 'CLASSIC') {
+      let drawCount = amount;
+      if (isPenalty && seatIdx === 0 && this.guaranteedJam) {
+        this.guaranteedJam = false;
+        this.jamsCount++;
+        this.audio.launcherJam();
+        this.renderer.spawnShockwave('#classic-deck-unit', '#4f9674');
+        ui.spawnPopup('SHIELD BLOCKED!', '#4f9674', '#classic-deck-unit');
+        await this.delay(400);
+        this.state = prev;
+        ui.updateAll();
+        return;
+      }
+      if (isPenalty && seatIdx === 0 && this.hasJoker('jammer') && Math.random() < 0.5) {
+        this.jamsCount++;
+        this.audio.launcherJam();
+        this.renderer.spawnShockwave('#classic-deck-unit', '#4f9674');
+        ui.spawnPopup('JAMMER BLOCKED!', '#4f9674', '#classic-deck-unit');
+        await this.delay(400);
+        this.state = prev;
+        ui.updateAll();
+        return;
+      }
+
+      if (drawCount >= 3) this.renderer.triggerShake(5, 0.22);
+      ui.spawnPopup(`DRAW +${drawCount}`, '#7ab8f5', '#classic-deck-unit');
+
+      for (const jk of this.jokers) {
+        if (jk.id === 'scrap_dealer') jk.bonusChips = (jk.bonusChips || 0) + 20;
+      }
+
+      for (let c = 0; c < drawCount; c++) {
+        this.audio.launcherFire();
+        const card = this.drawFromReserve();
+        this.renderer.spawnFlyingCard(card, '#classic-deck-unit', destSel, faceUp, 0.24);
+        await this.delay(145);
+        seat.hand.push(card);
+        ui.updateAll();
+      }
+      await this.delay(200);
+      this.state = prev;
+      ui.updateAll();
+      return;
+    }
+
+    // EXTREME LAUNCHER SEQUENCE
+    for (let p = 0; p < amount; p++) {
+      ui.setLauncherCharging(true);
+      for (let step = 0; step < 6; step++) {
+        this.audio.launcherWhirr(step);
+        ui.setLauncherLeds(step + 1);
+        this.renderer.drawPressureGauge(document.getElementById('pressure-gauge-canvas'), (step + 1) / 6);
+        await this.delay(80);
+      }
+
+      let burst = 0;
+      if (seatIdx === 0 && this.guaranteedJam) {
+        burst = 0;
+        this.guaranteedJam = false;
+      } else if (seatIdx === 0 && this.hasJoker('jammer') && Math.random() < 0.5) {
+        burst = 0;
+      } else if (Math.random() < 0.36) {
+        burst = 0;
+      } else {
+        burst = 1 + Math.floor(Math.random() * 4);
+      }
+
+      ui.setLauncherCharging(false);
+
+      if (burst === 0) {
+        this.audio.launcherJam();
+        if (seatIdx === 0) this.jamsCount++;
+        this.renderer.spawnShockwave('#launcher-unit', '#4f9674');
+        ui.flashLauncherPlate('JAMMED! 0 CARDS', true);
+        ui.spawnPopup('CLICK! 0 CARDS', '#4f9674', '#launcher-unit');
+        await this.delay(380);
+      } else {
+        if (burst >= 3) this.renderer.triggerShake(6, 0.25);
+        this.renderer.spawnShockwave('#launcher-unit', '#cf5656');
+        ui.flashLauncherPlate(`EJECTED +${burst} CARDS`, false);
+        ui.spawnPopup(`BURST +${burst}`, '#cf5656', '#launcher-unit');
+
+        for (const jk of this.jokers) {
+          if (jk.id === 'scrap_dealer') jk.bonusChips = (jk.bonusChips || 0) + 20;
+        }
+
+        for (let c = 0; c < burst; c++) {
+          this.audio.launcherFire();
+          const card = this.drawFromReserve();
+          this.renderer.spawnFlyingCard(card, '#launcher-unit', destSel, faceUp, 0.22);
+          await this.delay(125);
+          seat.hand.push(card);
+          ui.updateAll();
+        }
+        await this.delay(220);
+      }
+      ui.setLauncherLeds(0);
+      this.renderer.drawPressureGauge(document.getElementById('pressure-gauge-canvas'), 0.3);
+    }
+
+    this.state = prev;
+    ui.updateAll();
+  }
+
+  async runBotTurn(seatIdx) {
+    this.state = 'OPPONENT_TURN';
+    const bot = this.seats[seatIdx];
+    const podSel = this.getSeatPodSelector(seatIdx);
+    ui.setBotState(seatIdx, 'COMPUTING...');
+    ui.updateAll();
+    await this.delay(420);
+
+    const legal = bot.hand.filter(c => this.isCardPlayable(c));
+    let chosen = null;
+    if (legal.length > 0) {
+      // Hindari bluff Wild +4 kalau bot masih punya kartu warna aktif dan ada pilihan lain.
+      const nonBluff = legal.filter(c => {
+        if (c.color !== 'WILD' || (c.type !== 'WILD_DRAW_4' && c.type !== 'WILD_HIT_4')) return true;
+        return !bot.hand.some(x => x.id !== c.id && x.color === this.activeColor);
+      });
+      chosen = nonBluff[0] || legal[0];
+    } else if (this.pendingStack > 0) {
+      // Bot tidak punya kartu stack: tanggung penalti tumpukan.
+      const pen = this.pendingStack;
+      this.pendingStack = 0;
+      this.pendingStackType = null;
+      ui.setBotState(seatIdx, `TOOK +${pen}`);
+      ui.setStatus(`${bot.name} menanggung penalti tumpukan +${pen}!`);
+      await this.triggerDrawOrLauncher(seatIdx, pen, true);
+      ui.setBotState(seatIdx, 'STANDBY');
+      await this.advanceTurnTo(this.nextSeatIndex(1));
+      return;
+    } else {
+      // Tidak ada kartu cocok: ambil 1 kartu (Classic) atau tembak Launcher (Extreme).
+      ui.setBotState(seatIdx, this.gameMode === 'CLASSIC' ? 'DRAWING' : 'LAUNCHING');
+      ui.setStatus(`${bot.name} ${this.gameMode === 'CLASSIC' ? 'ambil kartu dari deck' : 'menembak Launcher'}.`);
+      const beforeIds = new Set(bot.hand.map(c => c.id));
+      await this.triggerDrawOrLauncher(seatIdx, 1, false);
+
+      // Draw-to-Play resmi UNO (Classic): kalau kartu hasil ambil cocok, bot langsung memainkannya.
+      if (this.gameMode === 'CLASSIC') {
+        const drawn = bot.hand.find(c => !beforeIds.has(c.id));
+        if (drawn && this.isCardPlayable(drawn)) {
+          chosen = drawn;
+          ui.setStatus(`${bot.name} dapat kartu ${drawn.color} ${drawn.value} yang cocok dan langsung memainkannya!`);
+          await this.delay(250);
+        }
+      }
+
+      if (!chosen) {
+        ui.setBotState(seatIdx, 'STANDBY');
+        await this.advanceTurnTo(this.nextSeatIndex(1));
+        return;
+      }
+    }
+
+    const prevActiveColor = this.activeColor;
+    const hadActiveColor = bot.hand.some(c => c.id !== chosen.id && c.color === prevActiveColor);
+    bot.hand = bot.hand.filter(c => c.id !== chosen.id);
+    // Discard All: semua kartu sewarna ikut terbuang.
+    if (chosen.type === 'DISCARD_ALL') {
+      bot.hand = bot.hand.filter(c => c.color !== chosen.color);
+    }
+    this.renderer.spawnFlyingCard(chosen, podSel, '#discard-ring', true, 0.24);
+    await this.delay(190);
+    this.discardPile.push(chosen);
+    this.audio.cardSlap();
+    this.renderer.spawnShockwave('#discard-ring', '#7ab8f5');
+
+    if (chosen.color === 'WILD') {
+      const counts = { RED: 0, BLUE: 0, GREEN: 0, YELLOW: 0 };
+      for (const c of bot.hand) if (counts[c.color] !== undefined) counts[c.color]++;
+      this.activeColor = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+    } else {
+      this.activeColor = chosen.color;
+    }
+
+    if (bot.hand.length === 1) {
+      this.audio.unoBeep();
+      ui.spawnPopup(`${bot.name}: UNO!`, '#d99b38', podSel);
+    }
+
+    ui.setBotState(seatIdx, `PLAYED ${chosen.value}`);
+    ui.setStatus(`${bot.name} main ${chosen.color} ${chosen.value}.`);
+    ui.updateAll();
+    ui.animateDiscardSlam();
+    await this.delay(360);
+
+    // Bot menghabiskan kartu terakhirnya = bot memenangkan permainan
+    if (bot.hand.length === 0) {
+      this.audio.unoBeep();
+      this.renderer.triggerShake(8, 0.3);
+      ui.setStatus(`${bot.name} menghabiskan kartunya!`);
+      ui.spawnPopup(`${bot.name} MENANG!`, '#cf5656', podSel);
+      ui.updateAll();
+      await this.delay(450);
+      this.finishRound(seatIdx);
+      return;
+    }
+
+    let skipSteps = 1;
+    if (chosen.type === 'REVERSE') {
+      this.turnDir *= -1;
+      ui.updateDirection();
+      if (this.seats.length === 2) skipSteps = 2;
+    } else if (chosen.type === 'SKIP') {
+      skipSteps = 2;
+    } else if (chosen.type === 'HIT_2' || chosen.type === 'DRAW_2') {
+      const nextIdx = this.nextSeatIndex(1);
+      if (this.allowStacking) {
+        this.pendingStack += 2;
+        this.pendingStackType = 'DRAW_2';
+        ui.setStatus(`${bot.name} menumpuk +${this.pendingStack} untuk ${this.seats[nextIdx].name}!`);
+      } else {
+        ui.setStatus(`${bot.name} main ${chosen.type === 'DRAW_2' ? 'DRAW TWO' : 'HIT 2'}! ${this.seats[nextIdx].name} ambil 2 kartu & dilewati.`);
+        await this.triggerDrawOrLauncher(nextIdx, 2, true);
+        skipSteps = 2;
+      }
+    } else if (chosen.type === 'WILD_HIT_4' || chosen.type === 'WILD_DRAW_4') {
+      const nextIdx = this.nextSeatIndex(1);
+      if (this.allowStacking) {
+        this.pendingStack += 4;
+        this.pendingStackType = 'WILD_4';
+        ui.setStatus(`${bot.name} menumpuk WILD +${this.pendingStack} untuk ${this.seats[nextIdx].name}!`);
+      } else {
+        skipSteps = await this.askChallengeDecision(seatIdx, nextIdx, hadActiveColor, prevActiveColor);
+      }
+    } else if (chosen.type === 'WILD_ALL_HIT') {
+      ui.setStatus(`${bot.name} main WILD ALL HIT! Semua lawan menembak Launcher!`);
+      for (let s = 0; s < this.seats.length; s++) {
+        if (s !== seatIdx) await this.triggerDrawOrLauncher(s, 1, true);
+      }
+    }
+
+    ui.setBotState(seatIdx, 'STANDBY');
+    await this.advanceTurnTo(this.nextSeatIndex(skipSteps));
+  }
+
+  promptHumanChallenge(attackerName, previousColor = this.activeColor) {
+    return new Promise(resolve => {
+      document.getElementById('challenge-title').textContent = 'WILD +4 DIMAINKAN!';
+      document.getElementById('challenge-desc').textContent =
+        `${attackerName} main Wild +4! Challenge kalau kamu yakin dia masih punya kartu warna ${previousColor} sebelumnya. Kalau challenge gagal, kamu kena +6.`;
+      this.pendingChallenge = resolve;
+      ui.openModal('modal-challenge');
+    });
+  }
+
+  // Wild +4 challenge resmi UNO:
+  // - Challenge benar (pemain masih punya kartu warna sebelumnya) => pemain Wild +4 ambil 4, penantang main.
+  // - Challenge salah => penantang ambil 6 & dilewati.
+  // - Tidak challenge => penantang ambil 4 & dilewati.
+  async askChallengeDecision(attackerSeat, nextIdx, hadMatchingColor, previousColor) {
+    const attacker = this.seats[attackerSeat];
+    const challenger = this.seats[nextIdx];
+    const attackerPop = this.isLocalFanSeat(attackerSeat) ? '#player-hand-fan' : this.getSeatPodSelector(attackerSeat);
+    const challengerPop = this.isLocalFanSeat(nextIdx) ? '#player-hand-fan' : this.getSeatPodSelector(nextIdx);
+    let challenge = false;
+
+    if (!challenger.isHuman) {
+      // Bot kadang menantang (35%) untuk mencoba keberuntungan.
+      challenge = Math.random() < 0.35;
+      if (challenge) {
+        ui.setStatus(`${challenger.name} CHALLENGE Wild +4 milik ${attacker.name}!`);
+        await this.delay(450);
+      }
+    } else if (this.isOnline && nextIdx !== this.mySeat) {
+      // Online: lawan manusia di perangkat lain memutuskan lewat modal challenge.
+      const text = `${attacker.name} main Wild +4! Challenge kalau kamu yakin dia masih punya kartu warna ${previousColor} sebelumnya. Kalau challenge gagal, kamu kena +6.`;
+      this.state = 'WAIT_CHALLENGE';
+      this.remoteChallengeRequest = { challengerSeat: nextIdx, attackerName: attacker.name, text };
+      const waitMsg = `Menunggu keputusan challenge dari ${challenger.name}...`;
+      ui.setStatus(waitMsg);
+      ui.updateAll();
+      if (this.isHost && typeof p2p !== 'undefined') p2p.broadcastState(waitMsg);
+      const decision = await new Promise(resolve => { this.pendingRemoteChallengeResolve = resolve; });
+      this.remoteChallengeRequest = null;
+      this.pendingRemoteChallengeResolve = null;
+      this.state = 'RESOLVING_PLAY';
+      challenge = !!decision;
+    } else {
+      // Manusia lokal: Pass & Play atau Host yang ditantang tamu.
+      this.state = 'WAIT_CHALLENGE';
+      ui.setStatus(`Menunggu keputusan challenge dari ${challenger.name}...`);
+      challenge = await this.promptHumanChallenge(attacker.name, previousColor);
+      this.state = 'RESOLVING_PLAY';
+    }
+
+    if (challenge) {
+      if (hadMatchingColor) {
+        ui.setStatus(`BLUFF KETANGKAPAN! ${attacker.name} masih punya kartu warna ${previousColor} → ambil 4 kartu!`);
+        ui.spawnPopup('BLUFF KETANGKAPAN! +4', '#cf5656', attackerPop);
+        await this.triggerDrawOrLauncher(attackerSeat, 4, true);
+        return 1; // Wild +4 batal, penantang yang main berikutnya
+      }
+      ui.setStatus(`Challenge gagal! ${attacker.name} tidak punya kartu warna ${previousColor} → ${challenger.name} ambil 6 kartu & dilewati.`);
+      ui.spawnPopup('CHALLENGE GAGAL! +6', '#4f9674', challengerPop);
+      await this.triggerDrawOrLauncher(nextIdx, 6, true);
+      return 2;
+    }
+    ui.setStatus(`${challenger.name} menerima Wild +4 → ambil 4 kartu & dilewati.`);
+    await this.triggerDrawOrLauncher(nextIdx, 4, true);
+    return 2;
+  }
+
+  handleRoundWin() {
+    this.state = 'ROUND_CLEAR';
+    const baseReward = 5;
+    const interest = Math.min(5, Math.floor(this.money / 5));
+    const tacticianCount = this.countJoker('tactician');
+    const tactBonus = tacticianCount * 4;
+    const totalEarned = baseReward + interest + tactBonus;
+    this.money += totalEarned;
+    this.audio.cashChing();
+    ui.setStatus(`RONDE ${this.roundNum} MENANG! 🎉`);
+    ui.updateHeader();
+    ui.openRoundClear({ baseReward, interest, tactBonus, totalEarned });
+  }
+
+  finishRound(winnerSeat) {
+    this.winnerSeat = winnerSeat;
+    const winner = this.seats[winnerSeat];
+
+    // Solo: pemain menang ronde -> hadiah + toko opsional, lalu ronde berikutnya
+    if (!this.isOnline && this.tableMode === 'BOTS_3' && winnerSeat === 0) {
+      this.handleRoundWin();
+      return;
+    }
+
+    this.state = 'GAME_OVER';
+    const winMsg = `${winner?.name || 'Pemain'} menghabiskan kartunya duluan dan menang! 🎉`;
+    ui.setStatus(winMsg);
+
+    if (this.isOnline) {
+      const humanWon = winnerSeat === this.mySeat;
+      this.endReason = humanWon
+        ? 'Kamu menghabiskan semua kartu duluan. Menang! 🎉'
+        : `${winner?.name || 'Lawan'} menghabiskan kartunya duluan.`;
+      ui.openEndScreen(humanWon, this.endReason);
+      if (this.isHost && typeof p2p !== 'undefined') p2p.broadcastState(winMsg);
+      return;
+    }
+
+    if (this.tableMode === 'PASS_PLAY') {
+      this.endReason = `${winner?.name || 'Pemain'} menghabiskan semua kartu duluan dan menang! 🎉`;
+      ui.openEndScreen(true, this.endReason);
+      return;
+    }
+
+    // Solo: bot menghabiskan kartunya duluan -> game over
+    this.endReason = `${winner?.name || 'Bot'} menghabiskan kartunya duluan. Coba lagi!`;
+    ui.openEndScreen(false, this.endReason);
+  }
+
+  proceedFromClear() {
+    ui.closeModal('modal-round-clear');
+    this.state = 'SHOP';
+    this.rollShop();
+    ui.openShop();
+  }
+
+  rollShop() {
+    const owned = new Set(this.jokers.map(j => j.id));
+    const jPool = this.shuffle(JOKER_CATALOG.filter(j => !owned.has(j.id)));
+    const mPool = this.shuffle([...MOD_CATALOG]);
+    this.shopInventory = [
+      { kind: 'JOKER', item: { ...jPool[0] }, sold: false },
+      { kind: 'JOKER', item: { ...jPool[1] }, sold: false },
+      { kind: 'MOD', item: { ...mPool[0] }, sold: false },
+      { kind: 'PACK', item: { id: 'pack', name: 'Protocol Pack', cost: 4, desc: 'Open and pick 1 of 3 Jokers or Mods.' }, sold: false }
+    ].filter(x => x.item && x.item.id);
+  }
+
+  buyItem(idx) {
+    const entry = this.shopInventory[idx];
+    if (!entry || entry.sold) return;
+    if (this.money < entry.item.cost) {
+      ui.spawnPopup('INSUFFICIENT $', '#cf5656', '#shop-wallet');
+      return;
+    }
+    if (entry.kind === 'JOKER' && this.jokers.length >= 5) {
+      ui.spawnPopup('JOKER RACK FULL', '#cf5656', '#shop-wallet');
+      return;
+    }
+    if (entry.kind === 'MOD' && this.mods.length >= 2) {
+      ui.spawnPopup('MOD SLOTS FULL', '#cf5656', '#shop-wallet');
+      return;
+    }
+
+    this.money -= entry.item.cost;
+    entry.sold = true;
+    this.audio.cashChing();
+
+    if (entry.kind === 'JOKER') this.jokers.push({ ...entry.item });
+    else if (entry.kind === 'MOD') this.mods.push({ ...entry.item });
+    else if (entry.kind === 'PACK') this.openBooster();
+
+    ui.updateAll();
+    ui.renderShop();
+  }
+
+  rerollShop() {
+    if (this.money < this.rerollCost) {
+      ui.spawnPopup('INSUFFICIENT $', '#cf5656', '#shop-wallet');
+      return;
+    }
+    this.money -= this.rerollCost;
+    this.rerollCost++;
+    this.audio.cashChing();
+    this.rollShop();
+    ui.updateHeader();
+    ui.renderShop();
+  }
+
+  openBooster() {
+    const owned = new Set(this.jokers.map(j => j.id));
+    const jp = this.shuffle(JOKER_CATALOG.filter(j => !owned.has(j.id))).slice(0, 2);
+    const mp = this.shuffle([...MOD_CATALOG]).slice(0, 1);
+    this.boosterChoices = [
+      ...jp.map(j => ({ kind: 'JOKER', item: { ...j } })),
+      ...mp.map(m => ({ kind: 'MOD', item: { ...m } }))
+    ];
+    ui.openBooster();
+  }
+
+  takeBoosterChoice(idx) {
+    const c = this.boosterChoices[idx];
+    if (!c) return;
+    if (c.kind === 'JOKER' && this.jokers.length < 5) this.jokers.push(c.item);
+    else if (c.kind === 'MOD' && this.mods.length < 2) this.mods.push(c.item);
+    this.audio.cashChing();
+    ui.closeModal('modal-booster');
+    ui.updateAll();
+  }
+
+  nextStageFromShop() {
+    ui.closeAllModals();
+    this.roundNum++;
+    this.deployStage();
+  }
+
+  useMod(slotIdx) {
+    if (this.state !== 'PLAYER_TURN' || this.isOnline) return;
+    const mod = this.mods[slotIdx];
+    if (!mod) return;
+
+    if (mod.id === 'jam_mod') {
+      this.guaranteedJam = true;
+      this.mods.splice(slotIdx, 1);
+      this.audio.launcherJam();
+      ui.setStatus('Jam Launcher loaded. Next Launcher press on you shoots 0.');
+      ui.updateAll();
+      return;
+    }
+
+    const sel = this.playerHand.find(c => c.id === this.selectedCardId);
+    if (!sel) {
+      ui.setStatus(`Select a card in hand first to apply ${mod.name}.`);
+      return;
+    }
+
+    if (mod.id === 'foil') sel.edition = 'foil';
+    else if (mod.id === 'holo') sel.edition = 'holo';
+    else if (mod.id === 'poly') sel.edition = 'poly';
+    else if (mod.id === 'clone') this.playerHand.push({ ...sel, id: Date.now() + Math.random() });
+    else if (mod.id === 'purge') {
+      this.playerHand = this.playerHand.filter(c => c.id !== sel.id);
+      if (this.playerHand.length > 0) this.playerHand.pop();
+      this.selectedCardId = null;
+      if (this.playerHand.length === 0) {
+        this.mods.splice(slotIdx, 1);
+        this.roundScore += 250;
+        ui.updateAll();
+        this.finishRound(this.activeSeat);
+        return;
+      }
+    }
+
+    this.mods.splice(slotIdx, 1);
+    this.audio.chipDing();
+    ui.setStatus(`Applied ${mod.name} to card.`);
+    ui.updateAll();
+  }
+
+  shiftJokerDown(idx) {
+    if (idx < 0 || idx >= this.jokers.length - 1) return;
+    const tmp = this.jokers[idx];
+    this.jokers[idx] = this.jokers[idx + 1];
+    this.jokers[idx + 1] = tmp;
+    this.audio.hoverTick();
+    ui.updateAll();
+  }
+
+  sellJoker(idx, e) {
+    e.stopPropagation();
+    const jk = this.jokers[idx];
+    if (!jk) return;
+    this.money += Math.max(1, Math.floor(jk.cost / 2));
+    this.jokers.splice(idx, 1);
+    this.audio.cashChing();
+    ui.hideTooltip();
+    ui.updateAll();
+    if (this.state === 'SHOP') ui.renderShop();
+  }
+
+  sortHand(mode) {
+    this.audio.hoverTick();
+    if (mode === 'COLOR') {
+      const ord = { RED: 0, BLUE: 1, GREEN: 2, YELLOW: 3, WILD: 4 };
+      this.playerHand.sort((a, b) => ord[a.color] - ord[b.color] || String(a.value).localeCompare(String(b.value)));
+    } else {
+      this.playerHand.sort((a, b) => String(a.value).localeCompare(String(b.value)));
+    }
+    ui.updateHandAndControls();
+  }
+
+  triggerGameOver(reason) {
+    this.state = 'GAME_OVER';
+    ui.openEndScreen(false, reason);
+  }
+}
+
+/* ============================================================================
+   5. UI MANAGER
+   ============================================================================ */
+class UIManager {
+  constructor(game) {
+    this.game = game;
+    this.tooltip = document.getElementById('tooltip');
+    this.bindEvents();
+    this.game.renderer.drawRivalAvatar(document.getElementById('rival-avatar-1'), '#4a7fb5');
+    this.game.renderer.drawRivalAvatar(document.getElementById('rival-avatar-2'), '#8462a8');
+    this.game.renderer.drawPressureGauge(document.getElementById('pressure-gauge-canvas'), 0.3);
+  }
+
+  bindEvents() {
+    document.getElementById('pick-mode-extreme').addEventListener('click', () => {
+      this.game.gameMode = 'EXTREME';
+      this.game.audio.hoverTick();
+      document.getElementById('pick-mode-extreme').classList.add('active-mode');
+      document.getElementById('pick-mode-classic').classList.remove('active-mode');
+    });
+    document.getElementById('pick-mode-classic').addEventListener('click', () => {
+      this.game.gameMode = 'CLASSIC';
+      this.game.audio.hoverTick();
+      document.getElementById('pick-mode-classic').classList.add('active-mode');
+      document.getElementById('pick-mode-extreme').classList.remove('active-mode');
+    });
+
+    document.getElementById('btn-toggle-seats').addEventListener('click', (e) => {
+      this.game.tableMode = this.game.tableMode === 'BOTS_3' ? 'PASS_PLAY' : 'BOTS_3';
+      this.game.audio.hoverTick();
+      e.target.textContent = this.game.tableMode === 'BOTS_3' ? 'TABLE: 3-PLAYER BOTS' : 'TABLE: 2P PASS & PLAY';
+    });
+    document.getElementById('btn-toggle-stack').addEventListener('click', (e) => {
+      this.game.allowStacking = !this.game.allowStacking;
+      this.game.audio.hoverTick();
+      e.target.textContent = `STACK +2/+4 (HOUSE RULE): ${this.game.allowStacking ? 'ON' : 'OFF'}`;
+    });
+
+    document.getElementById('btn-do-challenge').addEventListener('click', () => {
+      this.closeModal('modal-challenge');
+      // Online: tamu yang ditantang host mengirim keputusan challenge ke host.
+      if (this.game.isOnline && !this.game.isHost && this.game.remoteChallengeRequest) {
+        p2p.sendAction({ type: 'CHALLENGE_DECISION', challenge: true });
+        this.setStatus('Kamu menantang Wild +4! Menunggu hasil dari Host...');
+        return;
+      }
+      if (this.game.pendingChallenge) {
+        const res = this.game.pendingChallenge;
+        this.game.pendingChallenge = null;
+        res(true);
+      }
+    });
+    document.getElementById('btn-accept-draw').addEventListener('click', () => {
+      this.closeModal('modal-challenge');
+      if (this.game.isOnline && !this.game.isHost && this.game.remoteChallengeRequest) {
+        p2p.sendAction({ type: 'CHALLENGE_DECISION', challenge: false });
+        this.setStatus('Kamu menerima +4. Menunggu Host...');
+        return;
+      }
+      if (this.game.pendingChallenge) {
+        const res = this.game.pendingChallenge;
+        this.game.pendingChallenge = null;
+        res(false);
+      }
+    });
+    document.getElementById('btn-pp-ready').addEventListener('click', () => {
+      this.closeModal('modal-passplay');
+      this.updateAll(true);
+    });
+
+    document.getElementById('btn-start-run').addEventListener('click', () => {
+      document.getElementById('menu-overlay').style.display = 'none';
+      this.game.startNewRun();
+    });
+    document.getElementById('btn-open-rules').addEventListener('click', () => this.openRulesModal());
+
+    document.getElementById('btn-play-card').addEventListener('click', () => this.game.attemptPlaySelected());
+    document.getElementById('btn-play-drawn').addEventListener('click', () => this.game.playDrawnCardNow());
+    document.getElementById('btn-pass-drawn').addEventListener('click', () => this.game.finishPlayerDrawTurn());
+    document.getElementById('btn-fire-launcher').addEventListener('click', () => this.game.playerFireLauncher());
+    document.getElementById('launcher-unit').addEventListener('click', () => this.game.playerFireLauncher());
+    document.getElementById('classic-deck-unit').addEventListener('click', () => this.game.playerFireLauncher());
+    document.getElementById('btn-uno').addEventListener('click', () => this.game.pressUnoButton());
+
+    document.getElementById('btn-sort-color').addEventListener('click', () => this.game.sortHand('COLOR'));
+    document.getElementById('btn-sort-value').addEventListener('click', () => this.game.sortHand('VALUE'));
+
+    document.querySelectorAll('.wild-btn').forEach(b => {
+      b.addEventListener('click', () => this.game.confirmWildColor(b.dataset.color));
+    });
+
+    document.getElementById('btn-to-shop').addEventListener('click', () => this.game.proceedFromClear());
+    document.getElementById('btn-reroll').addEventListener('click', () => this.game.rerollShop());
+    document.getElementById('btn-next-stage').addEventListener('click', () => this.game.nextStageFromShop());
+    document.getElementById('btn-skip-pack').addEventListener('click', () => this.closeModal('modal-booster'));
+
+    document.getElementById('btn-deck-info').addEventListener('click', () => this.openDeckInfoModal());
+    document.getElementById('btn-close-info').addEventListener('click', () => this.closeModal('modal-info'));
+
+    document.getElementById('btn-settings').addEventListener('click', () => this.openModal('modal-settings'));
+    document.getElementById('set-close').addEventListener('click', () => this.closeModal('modal-settings'));
+    document.getElementById('set-crt').addEventListener('click', (e) => {
+      this.game.crtEnabled = !this.game.crtEnabled;
+      document.getElementById('crt-overlay').classList.toggle('hidden', !this.game.crtEnabled);
+      e.target.textContent = `CRT SCANLINES: ${this.game.crtEnabled ? 'ON' : 'OFF'}`;
+    });
+    document.getElementById('set-speed').addEventListener('click', (e) => {
+      const s = [1, 2, 4];
+      this.game.speedMult = s[(s.indexOf(this.game.speedMult) + 1) % s.length];
+      e.target.textContent = `ANIMATION SPEED: ${this.game.speedMult}X`;
+    });
+    document.getElementById('set-audio').addEventListener('click', (e) => {
+      this.game.audio.muted = !this.game.audio.muted;
+      e.target.textContent = `WEB AUDIO SFX: ${this.game.audio.muted ? 'OFF' : 'ON'}`;
+    });
+    document.getElementById('set-shake').addEventListener('click', (e) => {
+      this.game.shakeEnabled = !this.game.shakeEnabled;
+      e.target.textContent = `SCREEN SHAKE: ${this.game.shakeEnabled ? 'ON' : 'OFF'}`;
+    });
+    document.getElementById('set-fullscreen').addEventListener('click', (e) => {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().then(() => {
+            e.target.textContent = 'FULLSCREEN: ON';
+          }).catch(() => {});
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().then(() => {
+            e.target.textContent = 'FULLSCREEN: OFF';
+          }).catch(() => {});
+        }
+      }
+    });
+    document.getElementById('set-home').addEventListener('click', () => this.returnToMenu());
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.tac-btn')) {
+        this.game.audio.init();
+        if (!this.game.audio.muted && this.game.audio.ctx) {
+          const ctx = this.game.audio.ctx;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(620, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + 0.045);
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.05);
+        }
+      }
+    });
+    document.getElementById('set-stack').addEventListener('click', () => {
+      if (this.game.isOnline) {
+        if (this.game.isHost) {
+          this.game.allowStacking = !this.game.allowStacking;
+          if (typeof p2p !== 'undefined') p2p.broadcastState();
+        } else if (typeof p2p !== 'undefined') {
+          p2p.sendAction({ type: 'SET_STACK', value: !this.game.allowStacking });
+        }
+        this.updateHeader();
+        this.updateHandAndControls();
+        return;
+      }
+      this.game.allowStacking = !this.game.allowStacking;
+      this.updateHeader();
+      this.updateHandAndControls();
+    });
+    document.getElementById('set-restart').addEventListener('click', () => {
+      this.closeModal('modal-settings');
+      this.requestNewMatch();
+    });
+    document.getElementById('btn-new-run-end').addEventListener('click', () => this.requestNewMatch());
+    document.getElementById('btn-end-menu').addEventListener('click', () => this.returnToMenu());
+  }
+
+  returnToMenu() {
+    if (typeof p2p !== 'undefined') p2p.cleanup();
+    this.game.isOnline = false;
+    this.game.isHost = false;
+    this.game.mySeat = 0;
+    this.game.state = 'MENU';
+    document.body.classList.remove('online-mode', 'pass-mode');
+    this.closeAllModals();
+    document.getElementById('menu-overlay').style.display = 'flex';
+  }
+
+  requestNewMatch() {
+    const g = this.game;
+    if (g.isOnline) {
+      if (g.isHost) {
+        if (!['PLAYER_TURN', 'GAME_OVER'].includes(g.state)) {
+          this.setStatus('Tunggu aksi selesai, lalu coba restart lagi.');
+          return;
+        }
+        this.closeAllModals();
+        g.startNewRun();
+        if (typeof p2p !== 'undefined') p2p.broadcastState('Match baru dimulai! Giliran Host (P1).');
+      } else if (typeof p2p !== 'undefined') {
+        p2p.sendAction({ type: 'REMATCH_REQUEST' });
+        this.setStatus('Meminta host memulai ulang match...');
+      }
+      return;
+    }
+    if (['RESOLVING_PLAY', 'LAUNCHER_SEQUENCE', 'OPPONENT_TURN'].includes(g.state)) {
+      this.setStatus('Tunggu aksi selesai, lalu coba restart lagi.');
+      return;
+    }
+    this.closeAllModals();
+    g.startNewRun();
+  }
+
+  updateAll(dealAnim = false) {
+    if (this.game.isOnline && this.game.isHost && typeof p2p !== 'undefined') {
+      p2p.broadcastState();
+    }
+    this.updateHeader();
+    this.renderJokerRack();
+    this.renderRightDock();
+    this.renderCenterTable();
+    this.updateHandAndControls(dealAnim);
+  }
+
+  updateHeader() {
+    const g = this.game;
+    const isClassic = g.gameMode === 'CLASSIC';
+    const handCount = g.viewHand.length;
+
+    document.getElementById('hdr-ante-text').textContent =
+      g.isOnline ? 'ONLINE 1v1' : (g.tableMode === 'PASS_PLAY' ? 'PASS & PLAY' : `RONDE ${g.roundNum}`);
+    document.getElementById('hdr-round-text').textContent =
+      g.isOnline ? (g.isHost ? 'KAMU: HOST' : 'KAMU: TAMU') : (g.tableMode === 'PASS_PLAY' ? '2 PEMAIN' : 'VS 2 BOT');
+    document.getElementById('ante-pips').innerHTML = '';
+
+    const modeBadge = document.getElementById('hdr-mode-badge');
+    modeBadge.textContent = isClassic ? 'CLASSIC' : 'EXTREME';
+    modeBadge.className = isClassic ? 'mode-badge classic' : 'mode-badge';
+
+    const pill = document.getElementById('hdr-stage-pill');
+    pill.textContent = 'WIN: 0 KARTU';
+    pill.className = 'stage-pill';
+
+    document.getElementById('hdr-turns').textContent = handCount;
+    document.getElementById('hdr-stat2-lbl').textContent = isClassic ? 'BLOCKS' : 'JAMS';
+    document.getElementById('hdr-jams').textContent = g.jamsCount;
+    document.getElementById('hdr-money').textContent = `$${g.money}`;
+
+    document.getElementById('hdr-score-now').textContent = `SKOR: ${g.roundScore.toLocaleString()}`;
+    document.getElementById('hdr-score-target').textContent = `SISA ${handCount} KARTU`;
+    const pct = Math.max(0, Math.min(100, Math.round((1 - handCount / 7) * 100)));
+    document.getElementById('hdr-progress-fill').style.width = `${pct}%`;
+
+    document.getElementById('boss-rule-box').innerHTML = `<strong style="color:var(--amber);">Cara menang:</strong> habiskan semua kartu di tanganmu duluan!`;
+
+    const stackBtn = document.getElementById('set-stack');
+    if (stackBtn) stackBtn.textContent = `STACK +2/+4 HOUSE RULE: ${g.allowStacking ? 'ON' : 'OFF'}`;
+  }
+
+  renderJokerRack() {
+    const list = document.getElementById('joker-rack-list');
+    list.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'joker-cartridge-slot';
+      slot.id = `jk-slot-${i}`;
+      const jk = this.game.jokers[i];
+      if (jk) {
+        const cart = document.createElement('div');
+        cart.className = 'joker-cartridge';
+        cart.style.borderLeftColor = jk.c1 || 'var(--amber)';
+
+        const spr = document.createElement('canvas');
+        spr.width = 16;
+        spr.height = 16;
+        spr.className = 'joker-sprite-box';
+        this.game.renderer.drawJokerSprite(spr, jk);
+
+        const meta = document.createElement('div');
+        meta.className = 'jk-meta';
+        meta.innerHTML = `<div class="jk-name">${jk.name}</div><div class="jk-sub">${jk.desc}</div>`;
+
+        const sell = document.createElement('button');
+        sell.className = 'jk-sell-mini';
+        sell.textContent = `$${Math.max(1, Math.floor(jk.cost / 2))}`;
+        sell.title = 'Sell Joker';
+        sell.addEventListener('click', (e) => this.game.sellJoker(i, e));
+
+        cart.appendChild(spr);
+        cart.appendChild(meta);
+        cart.appendChild(sell);
+
+        cart.addEventListener('click', () => this.game.shiftJokerDown(i));
+        cart.addEventListener('mouseenter', (e) => {
+          const extra = jk.id === 'scrap_dealer' ? ` (Bonus: +${jk.bonusChips || 0} Chips)` : '';
+          this.showTooltip(e, jk.name, jk.rarity, jk.desc + extra);
+        });
+        cart.addEventListener('mouseleave', () => this.hideTooltip());
+        slot.appendChild(cart);
+      }
+      list.appendChild(slot);
+    }
+    document.getElementById('joker-cap-label').textContent = `${this.game.jokers.length}/5`;
+  }
+
+  pulseJoker(idx) {
+    const el = document.querySelector(`#jk-slot-${idx} .joker-cartridge`);
+    if (el) {
+      el.classList.remove('triggered');
+      void el.offsetWidth;
+      el.classList.add('triggered');
+    }
+  }
+
+  renderRightDock() {
+    const grid = document.getElementById('mod-rack-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 2; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'mod-slot-box';
+      const mod = this.game.mods[i];
+      if (mod) {
+        const cart = document.createElement('div');
+        cart.className = 'mod-cartridge';
+        cart.style.borderTopColor = mod.color;
+        cart.innerHTML = `<div class="mod-name">${mod.name}</div><div class="mod-use-pill">ACTIVATE</div>`;
+        cart.addEventListener('click', () => this.game.useMod(i));
+        cart.addEventListener('mouseenter', (e) => this.showTooltip(e, mod.name, 'Consumable Mod', mod.desc));
+        cart.addEventListener('mouseleave', () => this.hideTooltip());
+        slot.appendChild(cart);
+      }
+      grid.appendChild(slot);
+    }
+    document.getElementById('mod-cap-label').textContent = `${this.game.mods.length}/2`;
+  }
+
+  updateReactor(chips, mult, evalLabel = 'AWAITING INPUT', pulse = null) {
+    document.getElementById('play-eval-tag').textContent = evalLabel;
+    const cEl = document.getElementById('nixie-chips');
+    const mEl = document.getElementById('nixie-mult');
+    cEl.textContent = chips;
+    mEl.textContent = mult;
+    if (pulse === 'chips') {
+      cEl.classList.remove('nixie-pop');
+      void cEl.offsetWidth;
+      cEl.classList.add('nixie-pop');
+    } else if (pulse === 'mult') {
+      mEl.classList.remove('nixie-pop');
+      void mEl.offsetWidth;
+      mEl.classList.add('nixie-pop');
+    }
+  }
+
+  renderCenterTable() {
+    // Render rival seats: solo = 2 bot, pass & play = pemain lawan, online = lawan 1v1
+    let oppSeats;
+    if (this.game.isOnline) oppSeats = [this.game.seats[1 - this.game.mySeat]];
+    else if (this.game.tableMode === 'PASS_PLAY') oppSeats = [this.game.seats[1 - this.game.activeSeat]];
+    else oppSeats = this.game.seats.slice(1);
+
+    [1, 2].forEach((podNum, idx) => {
+      const pod = document.getElementById(`rival-pod-${podNum}`);
+      const seat = oppSeats[idx];
+      if (!seat) {
+        pod.style.display = 'none';
+        return;
+      }
+      pod.style.display = 'flex';
+      pod.classList.toggle('active-turn', this.game.activeSeat === seat.id);
+      document.getElementById(`opp${podNum}-name`).textContent = seat.name;
+      document.getElementById(`opp${podNum}-count-label`).textContent = `${seat.hand.length}`;
+
+      const fan = document.getElementById(`rival-fan-${podNum}`);
+      fan.innerHTML = '';
+      const count = Math.min(seat.hand.length, 10);
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement('div');
+        b.className = 'rival-card-back';
+        fan.appendChild(b);
+      }
+    });
+
+    this.updateDirection();
+
+    const stackPill = document.getElementById('stack-counter-pill');
+    if (this.game.pendingStack > 0) {
+      stackPill.style.display = 'inline-block';
+      stackPill.textContent = `STACK: +${this.game.pendingStack}`;
+    } else {
+      stackPill.style.display = 'none';
+    }
+
+    const colMap = {
+      RED: 'var(--uno-red)',
+      BLUE: 'var(--uno-blue)',
+      GREEN: 'var(--uno-green)',
+      YELLOW: 'var(--uno-yellow)'
+    };
+    const cHex = colMap[this.game.activeColor] || 'var(--uno-red)';
+    const ring = document.getElementById('discard-ring');
+    ring.style.borderColor = cHex;
+    ring.style.boxShadow = `0 0 18px ${cHex}55, inset 0 0 12px rgba(0,0,0,0.6)`;
+
+    const tag = document.getElementById('active-color-tag');
+    tag.textContent = `COLOR: ${this.game.activeColor}`;
+    tag.style.background = cHex;
+    tag.style.color = this.game.activeColor === 'YELLOW' ? '#111' : '#fff';
+
+    const topSlot = document.getElementById('discard-top-slot');
+    topSlot.innerHTML = '';
+    const topCard = this.game.getTopDiscard();
+    if (topCard) {
+      const el = document.createElement('div');
+      el.className = 'uno-card';
+      el.style.cursor = 'default';
+      el.style.transform = 'rotate(4deg)';
+      el.appendChild(this.game.renderer.renderCardCanvas(topCard));
+      topSlot.appendChild(el);
+    }
+
+    const isClassic = this.game.gameMode === 'CLASSIC';
+    const activeHand = this.game.isOnline
+      ? (this.game.seats[this.game.activeSeat]?.hand || [])
+      : this.game.playerHand;
+    const noPlayable = this.game.state === 'PLAYER_TURN' && !activeHand.some(c => this.game.isCardPlayable(c));
+
+    const launcher = document.getElementById('launcher-unit');
+    const classicDeck = document.getElementById('classic-deck-unit');
+    launcher.style.display = isClassic ? 'none' : 'block';
+    classicDeck.style.display = isClassic ? 'flex' : 'none';
+
+    document.getElementById('reserve-count-label').textContent = `DECK: ${this.game.reserveDeck.length}`;
+    document.getElementById('classic-count-label').textContent = `DECK: ${this.game.reserveDeck.length}`;
+
+    launcher.classList.toggle('must-press', !isClassic && noPlayable);
+    classicDeck.classList.toggle('must-press', isClassic && noPlayable);
+  }
+
+  updateDirection() {
+    const pill = document.getElementById('table-dir-pill');
+    if (pill) {
+      pill.textContent = this.game.turnDir === 1 ? 'DIR: CW ↻' : 'DIR: CCW ↺';
+      pill.style.color = this.game.turnDir === 1 ? 'var(--sage)' : 'var(--amber)';
+    }
+  }
+
+  setBotState(seatIdx, txt) {
+    const el = document.getElementById(`opp${seatIdx}-state-label`);
+    if (el) el.textContent = txt;
+  }
+
+  animateDiscardSlam() {
+    const topCard = document.querySelector('#discard-top-slot .uno-card');
+    if (topCard) {
+      topCard.classList.remove('discard-slam');
+      void topCard.offsetWidth;
+      topCard.classList.add('discard-slam');
+    }
+  }
+
+  updateHandAndControls(dealAnim = false) {
+    const fan = document.getElementById('player-hand-fan');
+    fan.innerHTML = '';
+    const hand = this.game.viewHand;
+    const total = hand.length;
+    const isTurn = this.game.canLocalAct();
+    const isClassic = this.game.gameMode === 'CLASSIC';
+
+    const availW = fan.clientWidth - 110;
+    const step = total > 1 ? Math.min(66, Math.max(22, availW / (total - 1))) : 0;
+
+    hand.forEach((card, idx) => {
+      const rawPlayable = this.game.isCardPlayable(card);
+      const playable = isTurn && rawPlayable;
+      const selected = this.game.selectedCardId === card.id;
+      const el = document.createElement('div');
+      el.className = 'uno-card';
+      if (dealAnim) {
+        el.classList.add('deal-anim');
+        el.style.animationDelay = `${idx * 35}ms`;
+      }
+      el.classList.add(playable ? 'playable' : 'unplayable');
+      if (selected) el.classList.add('selected');
+      if (card.edition) el.classList.add(`ed-${card.edition}`);
+
+      const mid = idx - (total - 1) / 2;
+      const rot = Math.max(-13, Math.min(13, mid * 1.5));
+      const arc = Math.abs(mid) * 1.6;
+
+      el.style.marginLeft = idx === 0 ? '0px' : `${step - 88}px`;
+      el.style.transform = `translateY(${arc}px) rotate(${rot}deg)`;
+      el.style.zIndex = idx + 1;
+
+      el.appendChild(this.game.renderer.renderCardCanvas(card));
+      el.addEventListener('click', () => this.game.selectCard(card.id));
+      el.addEventListener('mouseenter', (e) => {
+        const ed = card.edition ? ` [${card.edition.toUpperCase()}]` : '';
+        const base = card.type === 'NUMBER' ? `${card.value} Chips` : (card.color === 'WILD' ? '20 Chips' : '15 Chips');
+        let tipDesc = rawPlayable ? 'Legal play.' : 'Does not match active color or value.';
+        const isWildFour = card.type === 'WILD_DRAW_4' || card.type === 'WILD_HIT_4';
+        if (isWildFour && !this.game.allowStacking) {
+          const hasColor = hand.some(c => c.id !== card.id && c.color === this.game.activeColor);
+          tipDesc = hasColor
+            ? `BLUFF! Kamu masih punya kartu warna ${this.game.activeColor}; kalau di-challenge, kamu kena +4.`
+            : `Legal: tidak ada kartu warna ${this.game.activeColor}.`;
+        } else if (this.game.allowStacking && this.game.pendingStack > 0 && rawPlayable) {
+          tipDesc = `Bisa ditumpuk! Stack jadi +${this.game.pendingStack + (isWildFour ? 4 : 2)}.`;
+        }
+        this.showTooltip(e, `${card.color} ${card.value}${ed}`, card.type, `Base: ${base}. ${tipDesc}`);
+      });
+      el.addEventListener('mouseleave', () => this.hideTooltip());
+      fan.appendChild(el);
+    });
+
+    document.getElementById('hand-count-pill').textContent = `TANGAN: ${total} KARTU`;
+
+    const sel = hand.find(c => c.id === this.game.selectedCardId);
+    const playDrawnBtn = document.getElementById('btn-play-drawn');
+    const passDrawnBtn = document.getElementById('btn-pass-drawn');
+    const playBtn = document.getElementById('btn-play-card');
+    const drawBtn = document.getElementById('btn-fire-launcher');
+
+    if (this.game.drawnPlayableCard && isTurn) {
+      playDrawnBtn.style.display = 'inline-flex';
+      passDrawnBtn.style.display = 'inline-flex';
+      playBtn.style.display = 'none';
+      drawBtn.style.display = 'none';
+    } else {
+      playDrawnBtn.style.display = 'none';
+      passDrawnBtn.style.display = 'none';
+      playBtn.style.display = 'inline-flex';
+      drawBtn.style.display = 'inline-flex';
+      playBtn.disabled = !(isTurn && sel && this.game.isCardPlayable(sel));
+      drawBtn.disabled = !isTurn;
+      if (this.game.pendingStack > 0) {
+        drawBtn.textContent = `TAKE +${this.game.pendingStack}`;
+        drawBtn.className = 'tac-btn btn-coral';
+      } else {
+        drawBtn.textContent = isClassic ? 'DRAW CARD' : 'FIRE LAUNCHER';
+        drawBtn.className = isClassic ? 'tac-btn btn-cobalt' : 'tac-btn btn-coral';
+      }
+    }
+
+    const unoBtn = document.getElementById('btn-uno');
+    const myActiveSeat = this.game.isOnline ? this.game.mySeat : this.game.activeSeat;
+    const unoWindowForMe = this.game.unoWindowOpen && this.game.activeSeat === myActiveSeat;
+    const shouldAlert = (unoWindowForMe || (isTurn && total === 2)) && !this.game.unoCalledThisTurn;
+    unoBtn.classList.toggle('uno-alert', shouldAlert);
+  }
+
+  setLauncherCharging(on) {
+    document.getElementById('launcher-unit').classList.toggle('charging', on);
+  }
+
+  setLauncherLeds(count) {
+    document.querySelectorAll('#launcher-led-bank .led-cell').forEach((cell, idx) => {
+      cell.className = 'led-cell';
+      if (idx < count) {
+        if (idx < 2) cell.classList.add('lit-sage');
+        else if (idx < 4) cell.classList.add('lit-amber');
+        else cell.classList.add('lit-coral');
+      }
+    });
+  }
+
+  flashLauncherPlate(text, safe) {
+    const plate = document.getElementById('launcher-plate-text');
+    plate.textContent = text;
+    plate.style.background = safe ? 'var(--sage-dark)' : 'var(--coral)';
+    setTimeout(() => {
+      plate.textContent = 'FIRE LAUNCHER';
+      plate.style.background = '';
+    }, 850);
+  }
+
+  setOppState(txt) { this.setBotState(1, txt); }
+  setStatus(txt) { document.getElementById('status-feed').textContent = txt; }
+
+  showTooltip(e, title, tag, desc) {
+    document.getElementById('tt-title').textContent = title;
+    document.getElementById('tt-tag').textContent = tag;
+    document.getElementById('tt-desc').textContent = desc;
+    this.tooltip.style.display = 'block';
+    this.tooltip.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 14)}px`;
+    this.tooltip.style.top = `${Math.min(window.innerHeight - 130, e.clientY + 14)}px`;
+  }
+  hideTooltip() { this.tooltip.style.display = 'none'; }
+
+  spawnPopup(text, color, selector) {
+    const target = document.querySelector(selector) || document.body;
+    const rect = target.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'float-popup';
+    el.style.color = color;
+    el.textContent = text;
+    el.style.left = `${rect.left + rect.width / 2 - 28}px`;
+    el.style.top = `${rect.top + 8}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 860);
+  }
+
+  openModal(id) { document.getElementById(id).classList.add('open'); }
+  closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  closeAllModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+
+  openRoundClear({ baseReward, interest, tactBonus, totalEarned }) {
+    document.getElementById('rc-details').innerHTML = `
+      <div style="display:flex; justify-content:space-between;"><span>Hadiah Ronde:</span><span style="color:var(--amber);">$${baseReward}</span></div>
+      <div style="display:flex; justify-content:space-between;"><span>Bunga Simpanan:</span><span style="color:var(--amber);">$${interest}</span></div>
+      <div style="display:flex; justify-content:space-between;"><span>Bonus Tactician:</span><span style="color:var(--amber);">$${tactBonus}</span></div>
+      <hr style="border-color:var(--border-trim); width:100%;">
+      <div style="display:flex; justify-content:space-between; font-family:var(--font-pixel); font-size:12px;">
+        <span>TOTAL HADIAH:</span><span style="color:var(--sage);">+$${totalEarned}</span>
+      </div>
+    `;
+    this.openModal('modal-round-clear');
+  }
+
+  openShop() {
+    this.renderJokerRack();
+    this.renderRightDock();
+    this.renderShop();
+    this.openModal('modal-shop');
+  }
+
+  renderShop() {
+    document.getElementById('shop-wallet').textContent = `WALLET: $${this.game.money}`;
+    document.getElementById('btn-reroll').textContent = `REROLL ($${this.game.rerollCost})`;
+
+    const grid = document.getElementById('shop-grid');
+    grid.innerHTML = '';
+
+    this.game.shopInventory.forEach((entry, idx) => {
+      const box = document.createElement('div');
+      box.className = 'recess-bay';
+      box.style.cssText = 'padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:6px; text-align:center;';
+
+      const badgeColor = entry.kind === 'JOKER' ? 'var(--cobalt)' : (entry.kind === 'MOD' ? 'var(--violet)' : 'var(--amber)');
+      box.innerHTML = `
+        <div style="font-family:var(--font-pixel); font-size:7px; color:${badgeColor};">${entry.kind}</div>
+        <div style="font-family:var(--font-pixel); font-size:8.5px; color:var(--text-main); line-height:1.3;">${entry.item.name}</div>
+        <div style="font-size:15px; color:var(--text-dim); line-height:1.15;">${entry.item.desc}</div>
+      `;
+
+      const btn = document.createElement('button');
+      btn.className = 'tac-btn btn-amber';
+      btn.style.width = '100%';
+      btn.textContent = entry.sold ? 'ACQUIRED' : `BUY $${entry.item.cost}`;
+      btn.disabled = entry.sold || this.game.money < entry.item.cost;
+      btn.addEventListener('click', () => this.game.buyItem(idx));
+      box.appendChild(btn);
+      grid.appendChild(box);
+    });
+  }
+
+  openBooster() {
+    const grid = document.getElementById('booster-grid');
+    grid.innerHTML = '';
+    this.game.boosterChoices.forEach((choice, idx) => {
+      const box = document.createElement('div');
+      box.className = 'recess-bay';
+      box.style.cssText = 'padding:10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:6px; text-align:center;';
+      box.innerHTML = `
+        <div style="font-family:var(--font-pixel); font-size:7px; color:var(--amber);">${choice.kind}</div>
+        <div style="font-family:var(--font-pixel); font-size:8.5px; color:var(--text-main);">${choice.item.name}</div>
+        <div style="font-size:15px; color:var(--text-dim);">${choice.item.desc}</div>
+      `;
+      const btn = document.createElement('button');
+      btn.className = 'tac-btn btn-sage';
+      btn.textContent = 'SELECT';
+      btn.addEventListener('click', () => this.game.takeBoosterChoice(idx));
+      box.appendChild(btn);
+      grid.appendChild(box);
+    });
+    this.openModal('modal-booster');
+  }
+
+  openDeckInfoModal() {
+    document.getElementById('info-title').textContent = 'INFO DECK & ATURAN';
+    const counts = { RED: 0, BLUE: 0, GREEN: 0, YELLOW: 0, WILD: 0 };
+    for (const c of this.game.reserveDeck) counts[c.color] = (counts[c.color] || 0) + 1;
+    const isClassic = this.game.gameMode === 'CLASSIC';
+    const solo = !this.game.isOnline && this.game.tableMode !== 'PASS_PLAY';
+    document.getElementById('info-content').innerHTML = `
+      <div class="recess-bay" style="padding:10px;">
+        <div style="font-family:var(--font-pixel); font-size:9px; color:var(--amber); margin-bottom:5px;">SISA DECK (${this.game.reserveDeck.length} KARTU)</div>
+        <div>Merah: ${counts.RED} | Biru: ${counts.BLUE} | Hijau: ${counts.GREEN} | Kuning: ${counts.YELLOW} | Wild: ${counts.WILD}</div>
+      </div>
+      <div class="recess-bay" style="padding:10px; line-height:1.35;">
+        <div><strong>Mode:</strong> ${isClassic ? 'Classic UNO (aturan resmi: 0-9, Skip, Reverse, +2, Wild, Wild +4, kartu awal spesial, Draw-to-Play, challenge Wild +4)' : 'Extreme (1-9, Discard All, Hit 2, Wild Hit 4, Wild All Hit, Launcher)'}</div>
+        <div><strong>Cara menang:</strong> habiskan semua kartu di tanganmu duluan!</div>
+        <div><strong>UNO:</strong> tekan tombol UNO! saat sisa 1 kartu (boleh juga saat masih 2 kartu sebelum main) agar tidak kena hukuman +2 kartu.</div>
+        <div><strong>Stack +2/+4:</strong> ${this.game.allowStacking ? 'ON (house rule) — +2/+4 bisa ditumpuk berantai.' : 'OFF (aturan resmi) — +2/+4 langsung kena pemain berikutnya & dilewati.'}</div>
+        ${solo ? '<div><strong>Joker & Mod:</strong> opsional — bisa dibeli di Toko Armory setelah menang ronde.</div>' : ''}
+      </div>
+    `;
+    this.openModal('modal-info');
+  }
+
+  openRulesModal() {
+    document.getElementById('info-title').textContent = 'CARA MAIN (ATURAN UNO)';
+    document.getElementById('info-content').innerHTML = `
+      <div>1. <strong>Tujuan:</strong> jadilah yang pertama menghabiskan semua kartu di tangan. Tiap pemain mulai dengan 7 kartu; tidak ada target skor, ante, atau batas giliran.</div>
+      <div>2. <strong>Kartu awal:</strong> kartu teratas dari deck jadi kartu buangan pertama. Kalau <strong>Wild +4</strong>, kartu dikembalikan & ambil kartu lain. <strong>Wild</strong> biasa: pemain pertama pilih warna awal. <strong>Skip</strong>: pemain pertama dilewati. <strong>Reverse</strong>: arah putaran dibalik (di 2 pemain = Skip, pemain kedua mulai). <strong>+2</strong>: pemain pertama ambil 2 kartu & dilewati.</div>
+      <div>3. <strong>Cara main:</strong> buang 1 kartu yang cocok dengan <em>warna aktif</em>, <em>angka</em>, atau <em>simbol</em> kartu teratas. Kartu Wild bisa dimainkan kapan saja lalu pilih warnanya. Kalau tidak punya kartu cocok, ambil 1 kartu dari deck; kalau kartu hasil ambil cocok, boleh langsung dimainkan (Draw-to-Play) — kalau tidak, giliran lewat.</div>
+      <div>4. <strong>Kartu aksi:</strong> <strong>Skip</strong> = lawan kehilangan giliran. <strong>Reverse</strong> = balik arah putaran (2 pemain: berlaku seperti Skip). <strong>+2 / Draw Two</strong> = pemain berikutnya ambil 2 kartu & dilewati. <strong>Wild</strong> = pilih warna. <strong>Wild +4</strong> = pilih warna, pemain berikutnya ambil 4 kartu & dilewati.</div>
+      <div>5. <strong>Challenge Wild +4 (resmi):</strong> Wild +4 hanya boleh dimainkan kalau kamu tidak punya kartu sewarna dengan warna aktif sebelumnya. Lawan boleh <em>challenge</em>: kalau benar kamu bluff, <strong>kamu</strong> yang ambil 4 kartu dan lawan main; kalau challenge salah, lawan ambil <strong>6 kartu</strong> & dilewati. Kalau lawan tidak challenge, dia ambil 4 kartu & dilewati.</div>
+      <div>6. <strong>UNO:</strong> tekan tombol UNO! saat sisa 1 kartu (boleh juga saat masih 2 kartu sebelum main). Kalau lupa sampai giliran selesai, kena hukuman +2 kartu.</div>
+      <div>7. <strong>Kartu terakhir:</strong> kalau kartu terakhirmu +2 atau Wild +4, lawan tetap kena efeknya sebelum ronde selesai.</div>
+      <div>8. <strong>Stack +2/+4 (house rule, opsional):</strong> kalau ON, +2/+4 bisa ditumpuk berantai (+2 boleh ditimpa +2 atau +4; +4 hanya +4). Kalau OFF, main sesuai aturan resmi (langsung kena & dilewati) dan challenge Wild +4 aktif.</div>
+      <div>9. <strong>Mode Extreme:</strong> tambahan kartu spesial — Discard All (buang semua kartu sewarna sekaligus), Hit 2, Wild Hit 4, Wild All Hit (semua lawan kena Launcher), dan Extreme Launcher (0-5 kartu acak per tembakan).</div>
+      <div>10. <strong>Skor & Joker (opsional, solo):</strong> kartu yang kamu mainkan menghasilkan poin, dan uang hadiah ronde bisa dipakai beli Joker/Mod di Toko Armory. Semua bonus buat seru-seruan — menang tetap ditentukan siapa yang habis kartunya duluan.</div>
+      <div>11. <strong>Online Mabar:</strong> host buat room dan bagikan kode, teman masuk lewat Join Room. Jalan di browser (GitHub Pages/HTTPS) memakai PeerJS + WebRTC. Aturan yang sama (termasuk challenge Wild +4) berlaku online.</div>
+    `;
+    this.openModal('modal-info');
+  }
+
+  openEndScreen(win, reason) {
+    this.closeAllModals();
+    const g = this.game;
+    const t = document.getElementById('end-title');
+    t.textContent = win ? 'MENANG! 🎉' : 'KALAH 😢';
+    t.style.color = win ? 'var(--sage)' : 'var(--coral)';
+
+    let extra = '';
+    if (g.isOnline) {
+      extra = `<p style="color:var(--amber);">Online 1v1 — kamu ${g.isHost ? 'Host (P1)' : 'Tamu (P2)'}</p>`;
+    } else if (g.tableMode === 'PASS_PLAY') {
+      extra = `<p style="color:var(--amber);">Pass & Play — ${g.winnerSeat === 0 ? 'PLAYER 1' : 'PLAYER 2'} menang</p>`;
+    } else {
+      extra = `<p style="color:var(--amber);">Ronde ${g.roundNum} • Skor: ${g.roundScore.toLocaleString()}</p>`;
+    }
+
+    document.getElementById('end-body').innerHTML = `
+      <p>${reason}</p>
+      ${extra}
+    `;
+
+    const mainBtn = document.getElementById('btn-new-run-end');
+    if (g.isOnline && !g.isHost) mainBtn.textContent = 'MINTA REMATCH';
+    else if (g.isOnline) mainBtn.textContent = 'REMATCH';
+    else mainBtn.textContent = 'MAIN LAGI';
+    this.openModal('modal-end');
+  }
+}
+
+/* ============================================================================
+   5.5. P2P ONLINE MULTIPLAYER (PEERJS HOST-AUTHORITATIVE)
+   ============================================================================ */
+class P2PManager {
+  constructor(game, ui) {
+    this.game = game;
+    this.ui = ui;
+    this.peer = null;
+    this.conn = null;
+    this.isHost = false;
+    this.roomId = null;
+    this.initUI();
+  }
+
+  peerOptions() {
+    return {
+      secure: location.protocol === 'https:',
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' },
+          { urls: 'stun:stun4.l.google.com:19302' }
+          // OPSIONAL: kalau mabar gagal di jaringan NAT ketat/kampus/kantor, tambahkan TURN server di sini,
+          // contoh: { urls: 'turn:turn.example.com:3478', username: 'USER', credential: 'PASS' },
+        ]
+      }
+    };
+  }
+
+  describeError(type) {
+    const map = {
+      'peer-unavailable': 'Room tidak ditemukan. Pastikan kode benar dan Host masih membuka room.',
+      'unavailable-id': 'Kode room bentrok. Coba buat room lagi.',
+      'network': 'Tidak bisa terhubung ke server PeerJS. Periksa koneksi internet.',
+      'server-error': 'Server PeerJS sedang bermasalah. Coba lagi sebentar.',
+      'socket-error': 'Koneksi ke server PeerJS gagal. Periksa internet.',
+      'socket-closed': 'Koneksi ke server PeerJS tertutup.',
+      'webrtc': 'WebRTC gagal di jaringan ini. Coba jaringan lain (mis. hotspot HP).',
+      'browser-incompatible': 'Browser ini belum mendukung WebRTC untuk online.',
+      'invalid-id': 'Kode room tidak valid.'
+    };
+    return map[type] || `Koneksi gagal (${type}).`;
+  }
+
+  initUI() {
+    const btnOpen = document.getElementById('btn-open-online');
+    const btnCreate = document.getElementById('btn-p2p-create');
+    const btnCopy = document.getElementById('btn-p2p-copy');
+    const btnJoin = document.getElementById('btn-p2p-join');
+    const btnCancel = document.getElementById('btn-p2p-cancel');
+    const joinInput = document.getElementById('p2p-join-input');
+
+    if (btnOpen) btnOpen.addEventListener('click', () => {
+      document.getElementById('p2p-host-panel').style.display = 'none';
+      document.getElementById('p2p-host-status').textContent = '';
+      document.getElementById('p2p-join-status').textContent = '';
+      if (joinInput) joinInput.value = '';
+      document.getElementById('menu-overlay').style.display = 'none';
+      this.ui.openModal('modal-online-lobby');
+    });
+
+    if (btnCreate) btnCreate.addEventListener('click', () => this.createRoom());
+    if (btnCopy) btnCopy.addEventListener('click', () => {
+      if (this.roomId && navigator.clipboard) {
+        navigator.clipboard.writeText(this.roomId).then(() => {
+          btnCopy.textContent = 'COPIED!';
+          setTimeout(() => btnCopy.textContent = 'COPY', 1500);
+        }).catch(() => {});
+      }
+    });
+    if (btnJoin) btnJoin.addEventListener('click', () => {
+      const code = (joinInput.value || '').trim().toUpperCase();
+      if (!code) return;
+      this.joinRoom(code);
+    });
+    if (joinInput) joinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const code = (joinInput.value || '').trim().toUpperCase();
+        if (code) this.joinRoom(code);
+      }
+    });
+    if (btnCancel) btnCancel.addEventListener('click', () => {
+      this.cleanup();
+      this.ui.closeModal('modal-online-lobby');
+      document.getElementById('menu-overlay').style.display = 'flex';
+    });
+
+    document.querySelectorAll('.p2p-emote-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.dataset.emote;
+        this.ui.spawnPopup(text, '#7ab8f5', '#p2p-emote-bar');
+        this.sendAction({ type: 'EMOTE', text });
+      });
+    });
+  }
+
+  createRoom(retryCount = 0) {
+    this.cleanup();
+    if (typeof Peer === 'undefined') {
+      alert('PeerJS gagal dimuat. Periksa koneksi internet Anda.');
+      return;
+    }
+    this.isHost = true;
+    const code = 'UNO-' + Math.floor(1000 + Math.random() * 9000);
+    this.roomId = code;
+    document.getElementById('p2p-host-panel').style.display = 'block';
+    document.getElementById('p2p-room-code').textContent = code;
+    document.getElementById('p2p-host-status').textContent = 'Menghubungkan ke server PeerJS...';
+    document.getElementById('p2p-join-status').textContent = '';
+
+    const peer = new Peer(code, this.peerOptions());
+    this.peer = peer;
+    peer.on('open', () => {
+      if (this.peer !== peer) return;
+      document.getElementById('p2p-host-status').textContent = 'Menunggu Player 2 bergabung... (bagikan kode di atas)';
+    });
+    peer.on('connection', (conn) => {
+      if (this.peer !== peer) { try { conn.close(); } catch (e) {} return; }
+      if (this.conn) { try { conn.close(); } catch (e) {} return; }
+      this.conn = conn;
+      this.setupConnection(conn);
+    });
+    peer.on('disconnected', () => {
+      if (this.peer === peer && !peer.destroyed) {
+        try { peer.reconnect(); } catch (e) {}
+      }
+    });
+    peer.on('error', (err) => {
+      if (this.peer !== peer) return;
+      if (err.type === 'unavailable-id' && retryCount < 4) {
+        this.createRoom(retryCount + 1);
+        return;
+      }
+      if (this.game.isOnline && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+        try { peer.reconnect(); } catch (e) {}
+        return;
+      }
+      this.handleDisconnect(this.describeError(err.type));
+    });
+  }
+
+  joinRoom(code) {
+    this.cleanup();
+    if (typeof Peer === 'undefined') {
+      alert('PeerJS gagal dimuat. Periksa koneksi internet Anda.');
+      return;
+    }
+    this.isHost = false;
+    this.roomId = code;
+    document.getElementById('p2p-join-status').textContent = 'Menghubungkan ke ' + code + '...';
+
+    const peer = new Peer(this.peerOptions());
+    this.peer = peer;
+    peer.on('open', () => {
+      if (this.peer !== peer) return;
+      const conn = peer.connect(code, { reliable: true });
+      if (!conn) {
+        this.handleDisconnect('Gagal membuat koneksi ke room ' + code + '.');
+        return;
+      }
+      this.conn = conn;
+      this.setupConnection(conn);
+    });
+    peer.on('disconnected', () => {
+      if (this.peer === peer && !peer.destroyed) {
+        try { peer.reconnect(); } catch (e) {}
+      }
+    });
+    peer.on('error', (err) => {
+      if (this.peer !== peer) return;
+      if (this.game.isOnline && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
+        try { peer.reconnect(); } catch (e) {}
+        return;
+      }
+      this.handleDisconnect(this.describeError(err.type));
+    });
+  }
+
+  setupConnection(conn) {
+    let opened = false;
+
+    const handleOpen = () => {
+      if (opened || this.conn !== conn) return;
+      opened = true;
+      this.ui.closeModal('modal-online-lobby');
+      document.getElementById('menu-overlay').style.display = 'none';
+      const emoteBar = document.getElementById('p2p-emote-bar');
+      if (emoteBar) emoteBar.style.display = 'flex';
+      document.body.classList.add('online-mode');
+      document.body.classList.remove('pass-mode');
+
+      this.game.isOnline = true;
+      this.game.isHost = this.isHost;
+      this.game.mySeat = this.isHost ? 0 : 1;
+      this.game.seatCount = 2;
+
+      if (this.isHost) {
+        document.getElementById('p2p-host-status').textContent = 'Terhubung! Match dimulai.';
+        this.game.startNewRun();
+        this.broadcastState('Match 1v1 dimulai! Giliran Host (P1).');
+      } else {
+        document.getElementById('p2p-join-status').textContent = 'Terhubung! Menunggu state permainan...';
+        this.ui.setStatus('Terhubung ke Host! Menunggu state permainan...');
+        this.sendAction({ type: 'REQUEST_STATE' });
+      }
+    };
+
+    conn.on('open', handleOpen);
+    if (conn.open) handleOpen();
+
+    conn.on('data', (data) => {
+      if (!data || !data.type || this.conn !== conn) return;
+      if (data.type === 'EMOTE') {
+        this.ui.spawnPopup(data.text, '#d99b38', '#discard-ring');
+        this.ui.setStatus(`Lawan: ${data.text}`);
+        return;
+      }
+      if (this.isHost) {
+        this.handleClientAction(data);
+      } else if (data.type === 'SYNC_STATE') {
+        this.applySyncedState(data.state);
+      }
+    });
+
+    conn.on('close', () => {
+      if (this.conn !== conn) return;
+      this.handleDisconnect(opened ? 'Koneksi terputus! Lawan keluar dari permainan.' : 'Koneksi ke room gagal/terputus.');
+    });
+    conn.on('error', (err) => {
+      if (this.conn !== conn) return;
+      this.handleDisconnect(err && err.type === 'peer-unavailable'
+        ? 'Room tidak ditemukan. Pastikan kode benar dan Host masih membuka room.'
+        : 'Koneksi P2P bermasalah. Coba lagi.');
+    });
+
+    // PeerJS tidak selalu memicu 'close' saat tab lawan ditutup paksa atau internet putus.
+    // Pantau status WebRTC langsung: putuskan koneksi kalau benar-benar gagal (dengan toleransi 5 detik).
+    const pc = conn.peerConnection;
+    if (pc && pc.addEventListener) {
+      let dropTimer = null;
+      const clearDropTimer = () => {
+        if (dropTimer) { clearTimeout(dropTimer); dropTimer = null; }
+      };
+      const onPcStateChange = () => {
+        if (this.conn !== conn) { clearDropTimer(); return; }
+        const ice = pc.iceConnectionState;
+        const cs = pc.connectionState;
+        const dead = ['failed', 'closed'].includes(cs) || ['failed', 'closed'].includes(ice);
+        const shaky = ['disconnected'].includes(cs) || ['disconnected'].includes(ice);
+        if (dead) {
+          clearDropTimer();
+          this.handleDisconnect('Koneksi terputus! Lawan keluar dari permainan.');
+        } else if (shaky) {
+          if (!dropTimer) {
+            dropTimer = setTimeout(() => {
+              dropTimer = null;
+              if (this.conn !== conn) return;
+              const iceNow = pc.iceConnectionState;
+              const csNow = pc.connectionState;
+              if (['disconnected', 'failed', 'closed'].includes(iceNow) || ['disconnected', 'failed', 'closed'].includes(csNow)) {
+                this.handleDisconnect('Koneksi terputus! Lawan keluar dari permainan.');
+              }
+            }, 5000);
+          }
+        } else {
+          clearDropTimer();
+        }
+      };
+      pc.addEventListener('iceconnectionstatechange', onPcStateChange);
+      pc.addEventListener('connectionstatechange', onPcStateChange);
+    }
+  }
+
+  handleClientAction(msg) {
+    if (!this.game.isOnline || !this.isHost) return;
+    const g = this.game;
+
+    if (msg.type === 'REQUEST_STATE') {
+      this.broadcastState();
+      return;
+    }
+
+    if (msg.type === 'REMATCH_REQUEST') {
+      if (g.state !== 'GAME_OVER') return;
+      g.startNewRun();
+      this.broadcastState('Rematch dimulai! Giliran Host (P1).');
+      return;
+    }
+
+    if (msg.type === 'SET_STACK') {
+      g.allowStacking = !!msg.value;
+      this.ui.updateAll();
+      this.broadcastState();
+      return;
+    }
+
+    if (msg.type === 'PRESS_UNO') {
+      if (g.activeSeat !== 1 || g.state === 'GAME_OVER' || g.state === 'MENU') return;
+      g.beginRemote();
+      try { g.pressUnoButton(); } finally { g.endRemote(); }
+      this.broadcastState();
+      return;
+    }
+
+    if (msg.type === 'CHALLENGE_DECISION') {
+      if (!g.remoteChallengeRequest || g.remoteChallengeRequest.challengerSeat !== 1 || !g.pendingRemoteChallengeResolve) return;
+      const resolve = g.pendingRemoteChallengeResolve;
+      g.pendingRemoteChallengeResolve = null;
+      g.remoteChallengeRequest = null;
+      resolve(!!msg.challenge);
+      return;
+    }
+
+    if (g.activeSeat !== 1 || g.state !== 'PLAYER_TURN') return;
+
+    if (msg.type === 'PLAY_CARD') {
+      const card = (g.seats[1]?.hand || []).find(c => c.id === msg.cardId);
+      if (!card || !g.isCardPlayable(card)) { this.broadcastState(); return; }
+      let chosenColor = card.color;
+      if (card.color === 'WILD') {
+        if (!COLORS.includes(msg.chosenColor)) { this.broadcastState(); return; }
+        chosenColor = msg.chosenColor;
+      }
+      g.beginRemote();
+      Promise.resolve(g.resolvePlayerPlay(card, chosenColor))
+        .catch(err => console.error('resolvePlayerPlay error', err))
+        .finally(() => { g.endRemote(); this.ui.updateAll(); });
+    } else if (msg.type === 'DRAW_OR_LAUNCH') {
+      g.beginRemote();
+      Promise.resolve(g.playerFireLauncher())
+        .catch(err => console.error('playerFireLauncher error', err))
+        .finally(() => { g.endRemote(); this.ui.updateAll(); });
+    } else if (msg.type === 'KEEP_DRAWN') {
+      if (!g.drawnPlayableCard) { this.broadcastState(); return; }
+      g.beginRemote();
+      Promise.resolve(g.finishPlayerDrawTurn())
+        .catch(err => console.error('finishPlayerDrawTurn error', err))
+        .finally(() => { g.endRemote(); this.ui.updateAll(); });
+    }
+  }
+
+  sendAction(msg) {
+    if (this.conn && this.conn.open) {
+      this.conn.send(msg);
+    }
+  }
+
+  getStatusText() {
+    const el = document.getElementById('status-feed');
+    return el ? el.textContent : '';
+  }
+
+  broadcastState(statusText = null) {
+    if (!this.isHost || !this.conn || !this.conn.open) return;
+    const g = this.game;
+    if (!g.seats || g.seats.length < 2) return;
+    const hostSeat = g.seats[0];
+    const guestSeat = g.seats[1];
+    if (!hostSeat || !guestSeat) return;
+
+    const payload = {
+      type: 'SYNC_STATE',
+      state: {
+        gameMode: g.gameMode,
+        allowStacking: g.allowStacking,
+        topDiscard: g.discardPile[g.discardPile.length - 1] || null,
+        deckCount: g.reserveDeck ? g.reserveDeck.length : 0,
+        activeColor: g.activeColor,
+        turnDir: g.turnDir,
+        pendingStack: g.pendingStack,
+        pendingStackType: g.pendingStackType,
+        activeSeat: g.activeSeat,
+        state: g.state,
+        roundScore: g.roundScore,
+        roundNum: g.roundNum,
+        jams: g.jamsCount,
+        unoWindowOpen: g.unoWindowOpen,
+        unoCalledThisTurn: g.unoCalledThisTurn,
+        myHand: guestSeat.hand || [],
+        oppCardCount: (hostSeat.hand || []).length,
+        drawnCardId: (g.activeSeat === 1 && g.drawnPlayableCard) ? g.drawnPlayableCard.id : null,
+        challengeRequest: g.remoteChallengeRequest || null,
+        winnerSeat: g.winnerSeat,
+        endReason: g.endReason,
+        statusText: statusText !== null ? statusText : this.getStatusText()
+      }
+    };
+    this.conn.send(payload);
+  }
+
+  applySyncedState(s) {
+    if (!s) return;
+    const g = this.game;
+    g.gameMode = s.gameMode;
+    g.allowStacking = s.allowStacking;
+    g.discardPile = s.topDiscard ? [s.topDiscard] : [];
+    // Tamu tidak melakukan draw lokal; cukup samakan panjang deck untuk tampilan.
+    if (!g.reserveDeck || g.reserveDeck.length !== s.deckCount) {
+      g.reserveDeck = new Array(s.deckCount).fill(null);
+    }
+    g.activeColor = s.activeColor;
+    g.turnDir = s.turnDir;
+    g.pendingStack = s.pendingStack;
+    g.pendingStackType = s.pendingStackType;
+    g.activeSeat = s.activeSeat;
+    g.roundScore = s.roundScore;
+    g.roundNum = s.roundNum;
+    g.jamsCount = s.jams;
+    g.unoWindowOpen = s.unoWindowOpen;
+    g.unoCalledThisTurn = s.unoCalledThisTurn;
+    g.winnerSeat = (s.winnerSeat !== undefined ? s.winnerSeat : null);
+    g.endReason = s.endReason || '';
+
+    // Challenge Wild +4 dari host untuk tamu (online).
+    const hadChallenge = !!g.remoteChallengeRequest;
+    const reqRaw = s.challengeRequest;
+    const req = reqRaw && reqRaw.challengerSeat === g.mySeat ? reqRaw : null;
+    g.remoteChallengeRequest = req;
+
+    const myHand = Array.isArray(s.myHand) ? s.myHand : [];
+    const oppCount = Math.max(0, s.oppCardCount || 0);
+    const oppHand = [];
+    for (let i = 0; i < oppCount; i++) {
+      oppHand.push({ id: `opp-back-${i}`, color: 'RED', type: 'NUMBER', value: 0, edition: null });
+    }
+    g.seats = [
+      { id: 0, name: 'HOST (P1)', isHuman: true, hand: oppHand },
+      { id: 1, name: 'KAMU (P2)', isHuman: true, hand: myHand }
+    ];
+
+    if (g.selectedCardId && !myHand.some(c => c.id === g.selectedCardId)) g.selectedCardId = null;
+    g.drawnPlayableCard = s.drawnCardId ? (myHand.find(c => c.id === s.drawnCardId) || null) : null;
+
+    if (s.state === 'GAME_OVER' && s.winnerSeat !== null && s.winnerSeat !== undefined) {
+      const win = s.winnerSeat === g.mySeat;
+      g.state = 'GAME_OVER';
+      if (!document.getElementById('modal-end').classList.contains('open')) {
+        const oppName = (g.seats[1 - g.mySeat] && g.seats[1 - g.mySeat].name) || 'Lawan';
+        const reason = win
+          ? 'Kamu menghabiskan semua kartu duluan. Menang! 🎉'
+          : `${oppName} menghabiskan kartunya duluan. Coba lagi!`;
+        this.ui.openEndScreen(win, reason);
+      }
+    } else {
+      if (document.getElementById('modal-end').classList.contains('open')) {
+        this.ui.closeModal('modal-end');
+      }
+      g.state = (s.state === 'PLAYER_TURN' && s.activeSeat === g.mySeat) ? 'PLAYER_TURN' : 'WAIT_ONLINE';
+      if (g.state === 'PLAYER_TURN' && g.drawnPlayableCard) g.selectedCardId = g.drawnPlayableCard.id;
+    }
+
+    if (req) {
+      const ctitle = document.getElementById('challenge-title');
+      if (ctitle) ctitle.textContent = 'WILD +4 DIMAINKAN!';
+      const desc = document.getElementById('challenge-desc');
+      if (desc) desc.textContent = req.text || 'Lawan main Wild +4! Challenge atau terima +4.';
+      this.ui.openModal('modal-challenge');
+    } else if (hadChallenge) {
+      this.ui.closeModal('modal-challenge');
+    }
+
+    this.ui.updateAll();
+    if (req) {
+      this.ui.setStatus('Lawan main Wild +4! Challenge kalau yakin dia bluff, atau terima +4.');
+    } else if (g.state === 'PLAYER_TURN') {
+      const top = g.getTopDiscard();
+      if (g.drawnPlayableCard) {
+        this.ui.setStatus(`Kartu ${g.drawnPlayableCard.color} ${g.drawnPlayableCard.value} cocok! Klik PLAY DRAWN atau KEEP & PASS.`);
+      } else if (g.pendingStack > 0) {
+        this.ui.setStatus(`Giliranmu! Tumpuk +2/+4 atau tekan ${g.gameMode === 'CLASSIC' ? 'Draw' : 'Launcher'} untuk ambil +${g.pendingStack}.`);
+      } else {
+        this.ui.setStatus(`Giliranmu! Cocokkan ${g.activeColor} atau ${top ? top.value : ''}.`);
+      }
+    } else if (g.state === 'GAME_OVER') {
+      if (s.statusText) this.ui.setStatus(s.statusText);
+    } else if (s.state === 'PLAYER_TURN') {
+      this.ui.setStatus('Menunggu lawan...');
+    } else if (s.statusText) {
+      this.ui.setStatus(s.statusText);
+    } else {
+      this.ui.setStatus('Menunggu lawan...');
+    }
+  }
+
+  handleDisconnect(reason) {
+    const wasOnline = this.game.isOnline;
+    const lobbyOpen = document.getElementById('modal-online-lobby').classList.contains('open');
+    this.cleanup();
+    this.game.isOnline = false;
+    this.game.isHost = false;
+    this.game.mySeat = 0;
+    document.body.classList.remove('online-mode');
+    if (wasOnline) {
+      this.game.state = 'MENU';
+      this.ui.closeAllModals();
+      document.getElementById('menu-overlay').style.display = 'flex';
+      alert(reason || 'Koneksi terputus!');
+    } else if (lobbyOpen) {
+      document.getElementById('p2p-join-status').textContent = reason || 'Gagal terhubung.';
+      document.getElementById('p2p-host-status').textContent = reason || 'Gagal membuat room.';
+    }
+  }
+
+  cleanup() {
+    const emoteBar = document.getElementById('p2p-emote-bar');
+    if (emoteBar) emoteBar.style.display = 'none';
+    if (this.conn) {
+      const c = this.conn;
+      this.conn = null;
+      try { c.close(); } catch (e) {}
+    }
+    if (this.peer) {
+      const p = this.peer;
+      this.peer = null;
+      try { p.destroy(); } catch (e) {}
+    }
+    document.body.classList.remove('online-mode');
+  }
+}
+
+/* ============================================================================
+   6. BOOTSTRAP
+   ============================================================================ */
+const game = new GameEngine();
+const ui = new UIManager(game);
+const p2p = new P2PManager(game, ui);
+
+let lastTs = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTs) / 1000);
+  lastTs = now;
+  game.renderer.renderBackground(dt);
+  game.renderer.renderFX(dt);
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('load', () => requestAnimationFrame(loop));
+</script>
+</body>
+</html>
